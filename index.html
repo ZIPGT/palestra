@@ -620,9 +620,16 @@ const POSES={
  dip:[{hx:50.8,hy:38.6,T:170,U:0,F:0,Th:10,Sh:-60,d:[[48,40,66,40]]},{hx:50.8,hy:52.6,T:170,U:-60,F:66,Th:10,Sh:-60,d:[[48,40,66,40]]}],
  legraise:[{hx:50,hy:53,T:180,U:180,F:180,Th:3,Sh:-8,d:[[34,4,66,4]]},{hx:50,hy:53,T:180,U:180,F:180,Th:88,Sh:84,d:[[34,4,66,4]]}],
  dflag:[{hx:16,hy:48,T:0,U:-175,F:-175,Th:178,Sh:178,d:[[0,74,28,74],[6,74,6,93],[24,74,24,93]]},{hx:39.6,hy:67.8,T:-80,U:-160,F:-160,Th:100,Sh:100,d:[[0,74,28,74],[6,74,6,93],[24,74,24,93]]}],
- hyper:[{hx:56,hy:52,T:40,U:70,F:110,Th:-20,Sh:-20,d:[[44,57,66,57],[54,57,54,93]]},{hx:56,hy:52,T:100,U:70,F:110,Th:-20,Sh:-20,d:[[44,57,66,57],[54,57,54,93]]}],
+ hyper:[{hx:58,hy:56,T:30,U:60,F:110,Th:-45,Sh:-45,d:[[33.8,85.8,60.8,58.8],[48,72,48,93]]},{hx:58,hy:56,T:135,U:60,F:110,Th:-45,Sh:-45,d:[[33.8,85.8,60.8,58.8],[48,72,48,93]]}],
  superman:[{hx:50,hy:88,T:90,U:90,F:90,Th:-90,Sh:-90,nw:1},{hx:50,hy:87,T:96,U:100,F:100,Th:-96,Sh:-100,nw:1}],
  wallsit:[{hx:34,hy:66,T:180,U:60,F:80,Th:90,Sh:0,d:[[28,20,28,93]]},{hx:34,hy:66,T:180,U:60,F:80,Th:90,Sh:0,d:[[28,20,28,93]]}],
+ hollow:[{hx:50,hy:87,T:-105,U:-105,F:-105,Th:100,Sh:100,nw:1},{hx:50,hy:87,T:-105,U:-105,F:-105,Th:100,Sh:100,nw:1}],
+ vup:[{hx:46,hy:87,T:-90,U:-95,F:-95,Th:90,Sh:90,nw:1},{hx:46,hy:87,T:-150,U:120,F:120,Th:150,Sh:150,nw:1}],
+ deadbug:[{hx:46,hy:87,T:-90,U:180,F:180,Th:180,Sh:90,Th2:180,Sh2:90,nw:1},{hx:46,hy:87,T:-90,U:-100,F:-100,Th:180,Sh:90,Th2:97,Sh2:93,nw:1}],
+ birddog:[{hx:40,hy:67,T:90,U:0,F:0,Th:0,Sh:-90,Th2:0,Sh2:-90,nw:1},{hx:40,hy:67,T:90,U:90,F:90,Th:0,Sh:-90,Th2:-95,Sh2:-95,nw:1}],
+ mountain:[{hx:48.2,hy:73.8,T:106,U:0,F:0,Th:-74,Sh:-74,Th2:-74,Sh2:-74,Ft:20,nw:1},{hx:48.2,hy:73.8,T:106,U:0,F:0,Th:60,Sh:-30,Th2:-74,Sh2:-74,Ft:60,nw:1}],
+ abwheel:[{hx:44,hy:76,T:120,U:0,F:0,Th:30,Sh:-90,nw:1,d:[[62,90,68,90]]},{hx:44,hy:76,T:95,U:45,F:45,Th:30,Sh:-90,nw:1,d:[[82,92,89,92]]}],
+ donkey:[{hx:40,hy:67,T:90,U:0,F:0,Th:0,Sh:-90,nw:1},{hx:40,hy:67,T:90,U:0,F:0,Th:-110,Sh:170,nw:1}],
  pull:[{hx:50,hy:69,T:190,U:165,F:165,Th:80,Sh:-5,d:[[52,4,78,4],[78,4,78,93],["C","W",52,4],[36,73,64,73],[50,73,50,93],["P","H","K",-4,-6,-6]]},{hx:50,hy:69,T:195,U:10,F:165,Th:80,Sh:-5,d:[[52,4,78,4],[78,4,78,93],["C","W",52,4],[36,73,64,73],[50,73,50,93],["P","H","K",-4,-6,-6]]}],
  pullup:[{hx:50,hy:63,T:180,U:180,F:180,Th:30,Sh:-80,d:[[34,14,66,14]]},{hx:45.5,hy:39,T:185,U:30,F:180,Th:30,Sh:-80,d:[[34,14,66,14]]}],
  curl:[{ax:50,T:180,U:0,F:8,Th:0,Sh:0},{ax:50,T:180,U:8,F:155,Th:0,Sh:0}],
@@ -656,6 +663,13 @@ function lerpPose(a,b,t){const r={};Object.keys(a).forEach(k=>{const x=a[k],y=b[
  else r[k]=x;});return r;}
 function patternFor(n,eq){
  n=n.toLowerCase();
+ if(/hollow/.test(n))return"hollow";
+ if(/v-up/.test(n))return"vup";
+ if(/dead bug/.test(n))return"deadbug";
+ if(/bird dog/.test(n))return"birddog";
+ if(/mountain/.test(n))return"mountain";
+ if(/ab wheel/.test(n))return"abwheel";
+ if(/donkey/.test(n))return"donkey";
  if(/dip su panca|step-up|step up/.test(n))return null;
  if(/dragon flag/.test(n))return"dflag";
  if(/gambe alla sbarra|leg raise/.test(n))return"legraise";
@@ -736,7 +750,7 @@ const AN={
  ohpress:{a:[[0,"E",8,2,"90°"]],r:["W",9,-2,9,-22]},
  row:{a:[[0,"S",10,-10,"≈45°"]],r:["W",12,8,12,-6]},
  pull:{a:[],r:["W",9,2,9,24]},
- dip:{a:[[1,"E",5,0,"90°"]],r:["S",9,-2,9,12]},
+ dip:{a:[[1,"E",-22,2,"90°"]],r:["S",9,-2,9,12]},
  legraise:{a:[],r:["A",8,0,8,-22]},
  dflag:{a:[],r:["H",0,-8,0,-22]},
  hyper:{a:[],r:["S",8,-8,8,-22]},
@@ -776,6 +790,13 @@ const SPEC={
  superman:["Posizione: a pancia in giù, braccia avanti e gambe distese","Attrezzo: tappetino","Allineamento: collo neutro, sguardo verso il pavimento"],
  wallsit:["Posizione: schiena e bacino appoggiati al muro","Attrezzo: muro liscio","Allineamento: ginocchia a 90° sopra le caviglie"],
  pecfly:["Macchina: peck fly (pec deck) o dragon fly, da seduti","Seduta: schiena appoggiata, maniglie all'altezza del petto","Allineamento: gomiti appena flessi, spalle basse"],
+ hollow:["Posizione: sdraiato sulla schiena, lombare incollata al pavimento","Attrezzo: tappetino","Allineamento: spalle e gambe sollevate, braccia dietro la testa"],
+ vup:["Posizione: sdraiato, braccia dietro la testa e gambe tese","Attrezzo: tappetino","Allineamento: sali con busto e gambe insieme fino a toccare i piedi"],
+ deadbug:["Posizione: sulla schiena, braccia al soffitto e ginocchia a 90°","Attrezzo: tappetino","Allineamento: lombare incollata al pavimento"],
+ birddog:["Posizione: a quattro zampe, mani sotto le spalle, ginocchia sotto i fianchi","Attrezzo: tappetino","Allineamento: schiena piatta, collo in linea"],
+ mountain:["Posizione: in alto da flessione, mani sotto le spalle","Attrezzo: nessuno","Allineamento: corpo dritto, bacino non alto"],
+ abwheel:["Posizione: in ginocchio, mani sulla ruota sotto le spalle","Attrezzo: ab wheel e tappetino sotto le ginocchia","Allineamento: schiena neutra, addome contratto"],
+ donkey:["Posizione: a quattro zampe, mani sotto le spalle","Attrezzo: tappetino","Allineamento: ginocchio a 90°, bacino fermo"],
  srow:["Presa: maniglia a V o barra, presa neutra","Attrezzo: pulley (cavo basso) o macchina rematore, da seduti con i piedi sulla pedana","Allineamento: busto dritto, ginocchia appena flesse, gomiti vicino ai fianchi"],
  pull:["Presa: poco più larga delle spalle, pollici attorno alla barra","Attrezzo: lat machine, seduto con i cuscini ben fermi sulle cosce","Allineamento: busto appena indietro (10-15°), petto in fuori, tira la barra alla parte alta del petto"],
  pullup:["Presa: mani poco più larghe delle spalle","Attrezzo: sbarra, anche con elastico o macchina assistita","Allineamento: corpo fermo, spalle basse, tira finché il mento supera la barra"],
@@ -840,6 +861,13 @@ const EXPL={
  superman:{how:"Pancia in giù, braccia avanti. Solleva insieme braccia, petto e gambe, fermati un secondo e scendi.",tricks:["Guarda il pavimento: collo lungo.","Stringi glutei e schiena.","Piccolo movimento, controllato."]},
  wallsit:{how:"Schiena al muro, scendi finché le ginocchia sono a 90° e resta fermo il tempo previsto.",tricks:["Ginocchia sopra le caviglie.","Spingi i talloni a terra.","Respira regolare."]},
  pecfly:{how:"Seduto con la schiena appoggiata. Con i gomiti appena flessi porta le braccia davanti al petto, poi riapri lento.",tricks:["Pensa di abbracciare un albero.","Spalle basse e petto alto.","Ferma un secondo quando le mani si incontrano."]},
+ hollow:{how:"Sdraiato, schiaccia la lombare a terra. Solleva spalle e gambe tese e mantieni la posizione a banana.",tricks:["Più le gambe sono basse, più è difficile.","Lombare sempre a contatto col pavimento.","Respira, non trattenere il fiato."]},
+ vup:{how:"Sdraiato con braccia e gambe tese. Solleva insieme busto e gambe fino a formare una V e tocca i piedi, poi scendi controllato.",tricks:["Muovi tutto insieme, senza slancio.","Gambe tese per tutto il movimento.","Troppo duro? Piega le ginocchia."]},
+ deadbug:{how:"Sulla schiena, braccia in alto e ginocchia a 90°. Allunga un braccio dietro la testa e la gamba opposta, poi torna e cambia lato.",tricks:["Lombare incollata al pavimento.","Movimento lento, respira fuori mentre allunghi.","Se la schiena si stacca, riduci l'ampiezza."]},
+ birddog:{how:"A quattro zampe. Allunga un braccio in avanti e la gamba opposta indietro, fermati un secondo e cambia lato.",tricks:["Bacino fermo: immagina un bicchiere sulla schiena.","Allunga, non alzare troppo la gamba.","Collo in linea con la schiena."]},
+ mountain:{how:"In posizione da flessione. Porta un ginocchio al petto e cambia gamba a ritmo, tenendo il corpo fermo.",tricks:["Spalle sopra le mani.","Bacino basso, addome contratto.","Prima lento e preciso, poi veloce."]},
+ abwheel:{how:"In ginocchio con le mani sulla ruota. Rotola in avanti allungando il corpo senza inarcare la schiena e torna con l'addome.",tricks:["Parti con piccole distanze.","Schiena mai inarcata: contrai addome e glutei.","Tira indietro la ruota con l'addome, non con le braccia."]},
+ donkey:{how:"A quattro zampe. Solleva una gamba con il ginocchio a 90°, spingendo il tallone verso il soffitto, poi scendi.",tricks:["Bacino fermo, non ruotare.","Stringi il gluteo in alto.","Non inarcare la schiena."]},
  srow:{how:"Seduto con i piedi sulla pedana e il busto dritto. Tira la maniglia verso la pancia portando i gomiti indietro vicino ai fianchi, poi torna lento fino a distendere le braccia.",tricks:["Pensa di mettere i gomiti in tasca.","Stringi le scapole un secondo a fine tirata.","Busto fermo: non dondolare avanti e indietro."]},
  raise:{how:"Peso leggero, gomiti appena flessi. Solleva le braccia fino all'altezza delle spalle e poi scendi lento.",tricks:["Immagina di versare una brocca d'acqua: il mignolo un po' più alto del pollice.","Niente slancio del busto.","Meglio leggero e preciso che pesante e storto."]},
  crunch:{how:"Schiena a terra, addome in tensione. Solleva le spalle o le gambe con un movimento corto e controllato, poi torna giù lento.",tricks:["Il lombare resta appoggiato al pavimento.","Espira in salita, inspira in discesa.","Non tirare il collo con le mani."]},
@@ -864,6 +892,13 @@ const DONT={
  superman:["Non alzare la testa e guardare avanti.","Non sollevare troppo bruscamente.","Non trattenere il respiro."],
  wallsit:["Non scendere sotto i 90°.","Non appoggiare le mani sulle cosce.","Non staccare la schiena dal muro."],
  pecfly:["Non staccare la schiena dallo schienale.","Non alzare le spalle.","Non usare slancio: peso troppo alto."],
+ hollow:["Non inarcare la lombare.","Non tirare il collo con le mani.","Non trattenere il respiro."],
+ vup:["Non usare slancio.","Non piegare le ginocchia (se non necessario).","Non tirarti il collo."],
+ deadbug:["Non staccare la lombare dal pavimento.","Non andare veloce.","Non trattenere il respiro."],
+ birddog:["Non ruotare il bacino.","Non inarcare la schiena.","Non alzare la gamba sopra il bacino."],
+ mountain:["Non alzare il bacino.","Non far cadere la schiena.","Non appoggiare i piedi di botto."],
+ abwheel:["Non inarcare la schiena.","Non andare troppo avanti all'inizio.","Non farlo con dolore alla schiena."],
+ donkey:["Non ruotare il bacino.","Non inarcare la schiena.","Non usare slancio."],
  srow:["Non dondolare con il busto per aiutarti.","Non arrotondare la schiena quando torni avanti.","Non alzare le spalle verso le orecchie."],
  pull:["Non dondolare il busto avanti e indietro.","Non portare la barra dietro la nuca.","Non lasciar risalire la barra di scatto."],
  pullup:["Non dondolare o usare lo slancio.","Non tirare con il collo in avanti.","Non scendere di scatto."],
