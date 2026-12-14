@@ -204,6 +204,7 @@ Petto|Croci ai cavi bassi|Cavi|0|1
 Petto|Distensioni ai cavi|Cavi|0|1
 Petto|Chest press|Macchina|0|1
 Petto|Pectoral machine (pec deck)|Macchina|0|0
+Petto|Dragon fly (macchina)|Macchina|0|0
 Petto|Piegamenti|Corpo libero|0|0
 Petto|Parallele (dip) per il petto|Corpo libero|0|0
 Dorsali|Lat machine presa larga|Cavi|0|0
@@ -304,6 +305,7 @@ Polpacci|Calf a un piede|Corpo libero|0|1
 Addominali|Crunch ai cavi|Cavi|0|0
 Addominali|Crunch alla macchina|Macchina|0|0
 Addominali|Sollevamento gambe alla sbarra|Corpo libero|0|0
+Addominali|Dragon flag|Corpo libero|0|0
 Addominali|Crunch inverso|Corpo libero|0|0
 Addominali|Plank|Corpo libero|0|0
 Addominali|Ab wheel|Corpo libero|0|0
@@ -615,6 +617,12 @@ const POSES={
  ohpress:[{ax:50,T:180,U:20,F:188,Th:0,Sh:0},{ax:50,T:180,U:175,F:178,Th:0,Sh:0}],
  row:[{ax:50,T:135,U:-20,F:-20,Th:35,Sh:0},{ax:50,T:135,U:-75,F:40,Th:35,Sh:0}],
  srow:[{hx:36,hy:69,T:165,U:100,F:95,Th:85,Sh:-5,d:[[24,73,50,73],[63,62,63,93],["C","W",94,60],["P","H","K",-4,-6,-6]]},{hx:36,hy:69,T:185,U:-40,F:80,Th:85,Sh:-5,d:[[24,73,50,73],[63,62,63,93],["C","W",94,60],["P","H","K",-4,-6,-6]]}],
+ dip:[{hx:50.8,hy:38.6,T:170,U:0,F:0,Th:10,Sh:-60,d:[[48,40,66,40]]},{hx:50.8,hy:52.6,T:170,U:-60,F:66,Th:10,Sh:-60,d:[[48,40,66,40]]}],
+ legraise:[{hx:50,hy:53,T:180,U:180,F:180,Th:3,Sh:-8,d:[[34,4,66,4]]},{hx:50,hy:53,T:180,U:180,F:180,Th:88,Sh:84,d:[[34,4,66,4]]}],
+ dflag:[{hx:16,hy:48,T:0,U:-175,F:-175,Th:178,Sh:178,d:[[0,74,28,74],[6,74,6,93],[24,74,24,93]]},{hx:39.6,hy:67.8,T:-80,U:-160,F:-160,Th:100,Sh:100,d:[[0,74,28,74],[6,74,6,93],[24,74,24,93]]}],
+ hyper:[{hx:56,hy:52,T:40,U:70,F:110,Th:-20,Sh:-20,d:[[44,57,66,57],[54,57,54,93]]},{hx:56,hy:52,T:100,U:70,F:110,Th:-20,Sh:-20,d:[[44,57,66,57],[54,57,54,93]]}],
+ superman:[{hx:50,hy:88,T:90,U:90,F:90,Th:-90,Sh:-90,nw:1},{hx:50,hy:87,T:96,U:100,F:100,Th:-96,Sh:-100,nw:1}],
+ wallsit:[{hx:34,hy:66,T:180,U:60,F:80,Th:90,Sh:0,d:[[28,20,28,93]]},{hx:34,hy:66,T:180,U:60,F:80,Th:90,Sh:0,d:[[28,20,28,93]]}],
  pull:[{hx:50,hy:69,T:190,U:165,F:165,Th:80,Sh:-5,d:[[52,4,78,4],[78,4,78,93],["C","W",52,4],[36,73,64,73],[50,73,50,93],["P","H","K",-4,-6,-6]]},{hx:50,hy:69,T:195,U:10,F:165,Th:80,Sh:-5,d:[[52,4,78,4],[78,4,78,93],["C","W",52,4],[36,73,64,73],[50,73,50,93],["P","H","K",-4,-6,-6]]}],
  pullup:[{hx:50,hy:63,T:180,U:180,F:180,Th:30,Sh:-80,d:[[34,14,66,14]]},{hx:45.5,hy:39,T:185,U:30,F:180,Th:30,Sh:-80,d:[[34,14,66,14]]}],
  curl:[{ax:50,T:180,U:0,F:8,Th:0,Sh:0},{ax:50,T:180,U:8,F:155,Th:0,Sh:0}],
@@ -648,6 +656,14 @@ function lerpPose(a,b,t){const r={};Object.keys(a).forEach(k=>{const x=a[k],y=b[
  else r[k]=x;});return r;}
 function patternFor(n,eq){
  n=n.toLowerCase();
+ if(/dip su panca|step-up|step up/.test(n))return null;
+ if(/dragon flag/.test(n))return"dflag";
+ if(/gambe alla sbarra|leg raise/.test(n))return"legraise";
+ if(/iperestension/.test(n))return"hyper";
+ if(/superman/.test(n))return"superman";
+ if(/sedia al muro|wall sit/.test(n))return"wallsit";
+ if(/\bdip\b|parallele/.test(n))return"dip";
+ if((/dragon fly|pec deck|pectoral machine|pec fly/.test(n))&&!/inversa|posterior/.test(n))return"pecfly";
  if(/swing/.test(n))return"swing";
  if(/leg press|pressa/.test(n))return"legpress";
  if(/stacco|good morning|romanian|^hinge/.test(n)&&!/hip thrust/.test(n))return"hinge";
@@ -684,7 +700,8 @@ const FP={
  pull:[[26,36,64,10,17,20,16,4,6,6,82,6,98],[10,20,48,10,26,14,18,4,6,6,68,6,86]],
  triceps:[[12,24,52,10,12,40,12,28,6,7,72,7,90],[12,24,52,10,12,40,14,54,6,7,72,7,90]],
  calf:[[12,24,52,10,13,38,13,50,6,7,72,7,90],[5,17,45,10,13,31,13,43,6,7,65,7,83]],
- revfly:[[22,34,64,10,12,41,6,38,6,9,68,9,90],[22,34,64,10,26,36,40,35,6,9,68,9,90]]
+ revfly:[[22,34,64,10,12,41,6,38,6,9,68,9,90],[22,34,64,10,26,36,40,35,6,9,68,9,90]],
+ pecfly:[[22,34,64,10,26,36,40,35,6,9,68,9,90],[22,34,64,10,12,41,6,38,6,9,68,9,90]]
 };
 function frameF(p,eq,decor){
  const [hy,sy,py,sw,ex,ey,wx,wy,hw,kx,ky,ax,ay]=p;
@@ -719,6 +736,12 @@ const AN={
  ohpress:{a:[[0,"E",8,2,"90°"]],r:["W",9,-2,9,-22]},
  row:{a:[[0,"S",10,-10,"≈45°"]],r:["W",12,8,12,-6]},
  pull:{a:[],r:["W",9,2,9,24]},
+ dip:{a:[[1,"E",5,0,"90°"]],r:["S",9,-2,9,12]},
+ legraise:{a:[],r:["A",8,0,8,-22]},
+ dflag:{a:[],r:["H",0,-8,0,-22]},
+ hyper:{a:[],r:["S",8,-8,8,-22]},
+ superman:{a:[],r:["S",0,-8,0,-20]},
+ wallsit:{a:[[0,"K",5,-1,"90°"]],r:null},
  srow:{a:[[1,"E",-4,-6,"≈90°"]],r:["W",2,-9,-16,-9]},
  pullup:{a:[],r:["S",14,2,14,-16]},
  curl:{a:[[1,"E",6,-1,"≈40°"]],r:["W",9,-2,9,-18]},
@@ -746,6 +769,13 @@ const SPEC={
  pushup:["Presa: mani sotto le spalle (o poco più larghe), dita avanti","Attrezzo: corpo libero, su rialzo se serve","Allineamento: corpo in linea retta, gomiti a ~45°, petto a un pugno da terra"],
  ohpress:["Presa: poco più larga delle spalle, polsi dritti","Attrezzo: bilanciere, manubri, multipower o kettlebell","Allineamento: avambracci verticali, in alto braccia sopra le orecchie, addome stretto"],
  row:["Presa: poco più larga delle spalle (o neutra)","Attrezzo: bilanciere, manubri, cavo o macchina","Allineamento: busto a ~45°, schiena neutra, tiri verso l'ombelico, gomiti vicini al busto"],
+ dip:["Presa: parallele, mani sotto le spalle, braccia distese","Attrezzo: parallele (o dip station)","Allineamento: busto appena avanti, gomiti vicino ai fianchi"],
+ legraise:["Presa: appeso alla sbarra, presa larga come le spalle","Attrezzo: sbarra alta o supporti per gli avambracci","Allineamento: spalle basse, bacino ben stretto"],
+ dflag:["Presa: mani dietro la testa sul bordo della panca","Attrezzo: panca piana stabile","Allineamento: corpo dritto come un'asse, appoggio solo sulle spalle"],
+ hyper:["Posizione: bacino appoggiato sul cuscino, caviglie sotto il rullo","Attrezzo: panca per iperestensioni a 45°","Allineamento: schiena dritta, braccia incrociate al petto"],
+ superman:["Posizione: a pancia in giù, braccia avanti e gambe distese","Attrezzo: tappetino","Allineamento: collo neutro, sguardo verso il pavimento"],
+ wallsit:["Posizione: schiena e bacino appoggiati al muro","Attrezzo: muro liscio","Allineamento: ginocchia a 90° sopra le caviglie"],
+ pecfly:["Macchina: peck fly (pec deck) o dragon fly, da seduti","Seduta: schiena appoggiata, maniglie all'altezza del petto","Allineamento: gomiti appena flessi, spalle basse"],
  srow:["Presa: maniglia a V o barra, presa neutra","Attrezzo: pulley (cavo basso) o macchina rematore, da seduti con i piedi sulla pedana","Allineamento: busto dritto, ginocchia appena flesse, gomiti vicino ai fianchi"],
  pull:["Presa: poco più larga delle spalle, pollici attorno alla barra","Attrezzo: lat machine, seduto con i cuscini ben fermi sulle cosce","Allineamento: busto appena indietro (10-15°), petto in fuori, tira la barra alla parte alta del petto"],
  pullup:["Presa: mani poco più larghe delle spalle","Attrezzo: sbarra, anche con elastico o macchina assistita","Allineamento: corpo fermo, spalle basse, tira finché il mento supera la barra"],
@@ -768,7 +798,7 @@ function figEl(ex){
  const btn=h("button",{class:"btn dark pl","aria-label":"Pausa"},"Pausa");
  const draw=()=>{const c=[];
   if(PS)c.push(h("div",{class:"fc"},frame(lerpPose(PS[0],PS[1],t),eq),h("span",null,"Di lato")));
-  if(PF)c.push(h("div",{class:"fc"},frameF(lerpA(PF[0],PF[1],t),eq,k==="pull"?"bar":k==="revfly"?"seat":""),h("span",null,"Da davanti")));
+  if(PF)c.push(h("div",{class:"fc"},frameF(lerpA(PF[0],PF[1],t),eq,k==="pull"?"bar":(k==="revfly"||k==="pecfly")?"seat":""),h("span",null,"Da davanti")));
   holder.replaceChildren(...c);slider.value=String(Math.round(t*100));};
  const setPlay=v=>{play=v;btn.textContent=v?"Pausa":"Riproduci";btn.setAttribute("aria-label",btn.textContent);t0=0;};
  btn.addEventListener("click",()=>setPlay(!play));
@@ -803,6 +833,13 @@ const EXPL={
  curl:{how:"Gomiti fermi vicino ai fianchi. Piega il braccio portando il peso alla spalla, poi scendi lento fino a distendere.",tricks:["Se il gomito si sposta in avanti, il peso è troppo.","Stringi forte in alto per un secondo.","Scendi in 3-4 secondi."]},
  triceps:{how:"Gomiti fermi e vicini al corpo. Distendi il braccio completamente, poi torna su lento senza muovere le spalle.",tricks:["Distendi del tutto e stringi un secondo.","Spalle basse, non farle salire.","Polsi dritti."]},
  revfly:{how:"Siediti alla peck fly con il petto contro il cuscino e le maniglie all'altezza delle spalle. Con i gomiti appena flessi, apri le braccia indietro in un arco largo, poi torna lento.",tricks:["Pensa di allargare le braccia, non di tirare con le mani.","Spalle basse, petto sul cuscino: non staccarti.","Ferma un secondo quando le braccia sono in linea con le spalle."]},
+ dip:{how:"Mani sulle parallele, braccia distese. Scendi piegando i gomiti con il busto appena in avanti, poi spingi per risalire.",tricks:["Spalle basse: non salire verso le orecchie.","Gomiti vicino ai fianchi per i tricipiti, più larghi per il petto.","Scendi fino a circa 90° al gomito, non oltre."]},
+ legraise:{how:"Appeso alla sbarra, porta le gambe tese in avanti fino all'orizzontale, poi scendi lento senza dondolare.",tricks:["Pensa di portare il bacino verso le costole.","Spalle attive, non lasciarti cadere sulle braccia.","Troppo difficile? Piega le ginocchia."]},
+ dflag:{how:"Sdraiato sulla panca, afferra il bordo dietro la testa. Sollevati con il corpo dritto, poi scendi lentissimo come un'asse, fermandoti prima di toccare la panca.",tricks:["Il corpo resta rigido: piega solo alle spalle.","Parti con le ginocchia piegate e poi distendi le gambe.","Scendi in 4-5 secondi."]},
+ hyper:{how:"Bacino sul cuscino, caviglie bloccate. Scendi con la schiena dritta, poi risali fino a corpo allineato.",tricks:["Non andare oltre la linea del corpo in alto.","Stringi i glutei in alto.","Braccia incrociate al petto: niente slancio."]},
+ superman:{how:"Pancia in giù, braccia avanti. Solleva insieme braccia, petto e gambe, fermati un secondo e scendi.",tricks:["Guarda il pavimento: collo lungo.","Stringi glutei e schiena.","Piccolo movimento, controllato."]},
+ wallsit:{how:"Schiena al muro, scendi finché le ginocchia sono a 90° e resta fermo il tempo previsto.",tricks:["Ginocchia sopra le caviglie.","Spingi i talloni a terra.","Respira regolare."]},
+ pecfly:{how:"Seduto con la schiena appoggiata. Con i gomiti appena flessi porta le braccia davanti al petto, poi riapri lento.",tricks:["Pensa di abbracciare un albero.","Spalle basse e petto alto.","Ferma un secondo quando le mani si incontrano."]},
  srow:{how:"Seduto con i piedi sulla pedana e il busto dritto. Tira la maniglia verso la pancia portando i gomiti indietro vicino ai fianchi, poi torna lento fino a distendere le braccia.",tricks:["Pensa di mettere i gomiti in tasca.","Stringi le scapole un secondo a fine tirata.","Busto fermo: non dondolare avanti e indietro."]},
  raise:{how:"Peso leggero, gomiti appena flessi. Solleva le braccia fino all'altezza delle spalle e poi scendi lento.",tricks:["Immagina di versare una brocca d'acqua: il mignolo un po' più alto del pollice.","Niente slancio del busto.","Meglio leggero e preciso che pesante e storto."]},
  crunch:{how:"Schiena a terra, addome in tensione. Solleva le spalle o le gambe con un movimento corto e controllato, poi torna giù lento.",tricks:["Il lombare resta appoggiato al pavimento.","Espira in salita, inspira in discesa.","Non tirare il collo con le mani."]},
@@ -820,6 +857,13 @@ const DONT={
  pushup:["Non lasciar cadere il bacino.","Non alzare il sedere.","Non scendere a metà."],
  ohpress:["Non inarcare la schiena.","Non usare le gambe per dare slancio.","Non bloccare il polso piegato all'indietro."],
  row:["Non dondolare il busto.","Non tirare con le spalle verso le orecchie.","Non arrotondare la schiena."],
+ dip:["Non scendere troppo con le spalle sotto i gomiti.","Non dondolare le gambe per slancio.","Non alzare le spalle verso le orecchie."],
+ legraise:["Non dondolare per prendere slancio.","Non inarcare la schiena.","Non lasciar cadere le gambe di colpo."],
+ dflag:["Non piegare i fianchi: il corpo resta una linea.","Non appoggiare i glutei sulla panca.","Non farlo se hai male al collo o alle spalle."],
+ hyper:["Non inarcare troppo la schiena in alto.","Non usare slancio.","Non arrotondare la schiena in basso."],
+ superman:["Non alzare la testa e guardare avanti.","Non sollevare troppo bruscamente.","Non trattenere il respiro."],
+ wallsit:["Non scendere sotto i 90°.","Non appoggiare le mani sulle cosce.","Non staccare la schiena dal muro."],
+ pecfly:["Non staccare la schiena dallo schienale.","Non alzare le spalle.","Non usare slancio: peso troppo alto."],
  srow:["Non dondolare con il busto per aiutarti.","Non arrotondare la schiena quando torni avanti.","Non alzare le spalle verso le orecchie."],
  pull:["Non dondolare il busto avanti e indietro.","Non portare la barra dietro la nuca.","Non lasciar risalire la barra di scatto."],
  pullup:["Non dondolare o usare lo slancio.","Non tirare con il collo in avanti.","Non scendere di scatto."],
