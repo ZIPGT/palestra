@@ -605,6 +605,10 @@ function solvePose(p){
  return o;
 }
 const POSES={
+ nordic:[{hx:30,hy:73,T:180,U:60,F:100,Th:0,Sh:-90,Ft:-90,nw:1},{hx:47.9,hy:85.5,T:110,U:55,F:35,Th:-70,Sh:-90,Ft:-90,nw:1}],
+ skull:[{ax:72,T:-90,U:180,F:180,Th:75,Sh:-15,d:[[16,71.5,64,71.5],[22,71.5,22,93],[58,71.5,58,93]]},{ax:72,T:-90,U:180,F:235,Th:75,Sh:-15,d:[[16,71.5,64,71.5],[22,71.5,22,93],[58,71.5,58,93]]}],
+ ohext:[{ax:50,T:180,U:180,F:180,Th:0,Sh:0},{ax:50,T:180,U:180,F:330,Th:0,Sh:0}],
+ carry:[{ax:50,T:180,U:0,F:0,Th:0,Sh:0},{ax:50,T:180,U:0,F:0,Th:0,Sh:0}],
  squat:[{ax:50,T:180,U:-45,F:150,Th:0,Sh:0},{ax:50,T:140,U:-45,F:150,Th:100,Sh:-25}],
  legpress:[{hx:38,hy:78,T:-125,U:70,F:100,Th:160,Sh:68,Ft:195,nw:1,d:[["P","H","S",3.5,4,8],[30,82,52,82],[58.4,52,65.6,79.2]]},{hx:38,hy:78,T:-125,U:70,F:100,Th:120,Sh:105,Ft:195,nw:1,d:[["P","H","S",3.5,4,8],[30,82,52,82],[69.1,48.4,76.3,75.6]]}],
  hinge:[{ax:50,T:180,U:0,F:0,Th:0,Sh:0},{ax:50,T:115,U:-35,F:-35,Th:15,Sh:-5}],
@@ -664,6 +668,10 @@ function lerpPose(a,b,t){const r={};Object.keys(a).forEach(k=>{const x=a[k],y=b[
  else r[k]=x;});return r;}
 function patternFor(n,eq){
  n=n.toLowerCase();
+ if(/nordic/.test(n))return"nordic";
+ if(/skull/.test(n))return"skull";
+ if(/estensioni sopra la testa/.test(n))return"ohext";
+ if(/suitcase|farmer/.test(n))return"carry";
  if(/hollow/.test(n))return"hollow";
  if(/v-up/.test(n))return"vup";
  if(/dead bug/.test(n))return"deadbug";
@@ -775,6 +783,10 @@ function annot(svg,k,fi){
  return svg;
 }
 const SPEC={
+ nordic:["Posizione: in ginocchio su un tappetino, caviglie bloccate (sotto un divano, una sbarra o tenute da un partner)","Attrezzo: corpo libero","Allineamento: corpo dritto dalle ginocchia alla testa, bacino in linea, mani pronte davanti per fermare la caduta"],
+ skull:["Presa: kettlebell tenuto per le corna con due mani, o bilanciere EZ a larghezza spalle","Attrezzo: kettlebell, bilanciere EZ o manubri, su panca piana","Allineamento: braccia sopra il petto, gomiti fermi e puntati al soffitto, si muovono solo gli avambracci"],
+ ohext:["Presa: kettlebell o manubrio tenuto con due mani, dietro la testa","Attrezzo: kettlebell, manubrio o cavo","Allineamento: gomiti vicino alle orecchie e puntati in alto, busto fermo, addome stretto"],
+ carry:["Presa: manico stretto forte, polso dritto","Attrezzo: kettlebell o manubri, uno per lato (suitcase: un solo peso)","Allineamento: busto alto e dritto, spalle basse, passi corti e regolari"],
  squat:["Presa: bilanciere sul trapezio, mani poco più larghe delle spalle","Attrezzo: bilanciere, multipower o kettlebell al petto","Allineamento: piedi larghezza spalle, punte leggermente fuori, ginocchia sopra le punte, schiena neutra"],
  legpress:["Presa: mani sulle maniglie laterali","Attrezzo: pressa a 45°","Allineamento: piedi a metà pedana, ginocchia a 90° in basso e in linea con le punte, lombare appoggiato"],
  hinge:["Presa: bilanciere a larghezza spalle, mani verso il basso (o manubri ai lati)","Attrezzo: bilanciere, manubri o kettlebell","Allineamento: ginocchia appena flesse (~20°), schiena neutra, peso vicino alle gambe"],
@@ -841,6 +853,10 @@ function figEl(ex){
 
 /* ---------- spiegazioni ---------- */
 const EXPL={
+ nordic:{how:"In ginocchio con le caviglie bloccate e il corpo dritto. Lasciati cadere in avanti il più lentamente possibile, poi fermati con le mani e spingi per tornare su.",tricks:["Il lavoro vero è la discesa: più è lenta, meglio è.","Tieni bacino e schiena in linea, senza piegarti alla vita.","All'inizio usa le mani per aiutarti a risalire, oppure un elastico."]},
+ skull:{how:"Sdraiato, braccia tese sopra il petto. Piega solo i gomiti e porta il peso verso la fronte o dietro la testa, poi distendi di nuovo le braccia.",tricks:["I gomiti restano fermi e vicini, non si aprono.","Scendi lento in due o tre secondi.","Parti leggero: il gomito soffre se il peso è troppo."]},
+ ohext:{how:"In piedi con il peso sopra la testa, braccia distese. Piega i gomiti e porta il peso dietro la testa, poi distendi le braccia verso l'alto.",tricks:["Gomiti vicino alle orecchie e puntati in alto.","Stringi glutei e addome per non inarcare la schiena.","Se senti la schiena, siediti su una panca con lo schienale."]},
+ carry:{how:"Prendi il peso da terra con la schiena dritta, poi cammina con passi corti e controllati, tenendoti alto. Appoggia il peso con controllo.",tricks:["Spalle basse e indietro, petto alto.","Con un peso solo non farti tirare di lato: busto dritto.","Presa forte: stringi il manico come se volessi spremerlo."]},
  squat:{how:"Piedi a larghezza spalle. Siediti verso il basso e leggermente indietro, come su una sedia, poi spingi con tutto il piede per risalire.",tricks:["Pensa di aprire il pavimento con i piedi.","Petto alto e sguardo avanti.","Fai un respiro profondo prima di scendere e tieni l'addome in tensione."]},
  legpress:{how:"Schiena e bacino ben appoggiati, piedi sulla pedana a larghezza spalle. Scendi con controllo, poi spingi fino quasi a distendere le gambe.",tricks:["Spingi con i talloni e con tutto il piede, non con la punta.","Non staccare il bacino: se succede, scendi meno.","In alto lascia le ginocchia appena morbide, mai bloccate."]},
  hinge:{how:"Spingi il bacino indietro con le ginocchia appena flesse e la schiena dritta. Il peso scivola vicino alle gambe. Poi spingi i fianchi in avanti per tornare su.",tricks:["Immagina di chiudere una porta con il sedere.","Spalle indietro e giù, schiena mai arrotondata.","Scendi finché senti tirare il retro delle cosce."]},
@@ -877,6 +893,10 @@ const EXPL={
  bridge:{how:"Sdraiato con piedi a terra e ginocchia piegate. Spingi con i talloni e solleva il bacino finché corpo e cosce sono in linea.",tricks:["Stringi i glutei in alto per un secondo.","Il lombare non si inarca: guarda il soffitto.","Spingi con i talloni."]}
 };
 const DONT={
+ nordic:["Non piegare il bacino: il corpo resta in linea.","Non lasciarti cadere di colpo.","Non farlo con le ginocchia su una superficie dura: usa un tappetino."],
+ skull:["Non aprire i gomiti verso l'esterno.","Non far cadere il peso sulla testa: controlla sempre la discesa.","Non spingere con le spalle."],
+ ohext:["Non allargare i gomiti.","Non inarcare la schiena.","Non usare un peso troppo alto per il gomito."],
+ carry:["Non inclinare il busto di lato.","Non alzare le spalle verso le orecchie.","Non camminare a passi lunghi e instabili."],
  squat:["Non far andare le ginocchia verso l'interno.","Non staccare i talloni da terra.","Non arrotondare la schiena in basso."],
  legpress:["Non staccare il bacino dallo schienale.","Non bloccare le ginocchia in alto.","Non rimbalzare in basso."],
  hinge:["Non arrotondare la schiena.","Non piegare troppo le ginocchia: non è uno squat.","Non tenere il peso lontano dalle gambe."],
