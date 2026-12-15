@@ -36,6 +36,9 @@ main{padding:12px 14px;max-width:560px;margin:0 auto}
 
 <style>
 .ex{background:var(--card);color:var(--txt);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.03)}
+.tgrp{display:flex;flex:none;align-items:center}
+.cb{cursor:pointer}.cb svg{transition:transform .15s}.ex.shut .cb svg{transform:rotate(-90deg)}
+.ex.shut>:not(.top){display:none}.ex .top{cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .top h2{font:800 25px/1.15 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;margin:0;letter-spacing:-.01em}
 .meta{font-size:17px;color:var(--mut);margin-top:4px;font-weight:600}
@@ -990,7 +993,7 @@ const TIPS=[
 function tipsFor(n){const t=TIPS.find(x=>x[0].test(n));return t?t[1]:null;}
 
 /* ---------- scheda esercizio ---------- */
-const openDone=new Set();
+const openDone=new Set(),shut=new Set();
 function chgSets(sid,ex,d){
  const n=Math.min(10,Math.max(1,setsOf(ex)+d));S.ns[ex.id]=n;
  const a=sets(sid,ex);if(a.length>n)a.length=n;
@@ -1004,10 +1007,15 @@ function exCard(sid,ex,done){
  const grip=done?h("button",{class:"grip","aria-label":"Comprimi",onclick:()=>{openDone.delete(key);render()}},gi("chev")):h("button",{class:"grip","aria-label":"Trascina per spostare "+ex.n,title:"Trascina per spostare"},gi("grip"));
  const meta=[ex.g,ex.eq].filter(Boolean).join(" · ");const metaEl=meta?h("div",{class:"meta"},ex.eq?eqIcon(ex.eq):null,meta):null;
  const tgt=[setsOf(ex)+"×"+(ex.rep||"rip"),ex.note].filter(Boolean).join(" · ");
+ const colBtn=h("button",{class:"grip cb","aria-label":"Chiudi o apri "+ex.n,"aria-expanded":String(!shut.has(key))},gi("chev"));
  const card=h("section",{class:"ex","data-id":done?null:ex.id},
-  h("div",{class:"top"},h("div",null,h("h2",null,ex.n),metaEl),grip),
+  h("div",{class:"top"},h("div",null,h("h2",null,ex.n),metaEl),h("div",{class:"tgrp"},done?null:colBtn,grip)),
   explEl(ex),h("div",{class:"tgt"},tgt),last?h("div",{class:"last"},"Ultima volta: ",h("b",null,last)):null);
- if(!done)grip.addEventListener("pointerdown",e=>startDrag(e,card,sid));
+ if(!done){grip.addEventListener("pointerdown",e=>startDrag(e,card,sid));
+  if(shut.has(key))card.classList.add("shut");
+  const tg=()=>{const c=card.classList.toggle("shut");if(c)shut.add(key);else shut.delete(key);colBtn.setAttribute("aria-expanded",String(!c));};
+  colBtn.addEventListener("click",e=>{e.stopPropagation();tg();});
+  card.querySelector(".top").addEventListener("click",e=>{if(!e.target.closest(".grip"))tg();});}
 
  /* opzioni: carico previsto, attrezzo/tara, lato */
  const det=h("details",{class:"opt"},h("summary",null,"Carico, attrezzo e lato"));
@@ -1277,7 +1285,7 @@ function renderSession(sid){
  if(msg)out.push(h("p",{class:"msg"},msg));
  out.push(runBox(sid));
  const all=exList(sid),todo=all.filter(e=>!isComplete(sid,e)),dn=all.filter(e=>isComplete(sid,e));
- if(!all.length)out.push(emptyCard(sid));else out.push(h("div",{class:"sec"},"Da fare ("+todo.length+")"));
+ if(!all.length)out.push(emptyCard(sid));else out.push(h("div",{class:"sec"},"Da fare ("+todo.length+")"),todo.length>1?h("button",{class:"btn line",onclick:()=>{const allShut=todo.every(e=>shut.has(sid+e.id));todo.forEach(e=>{if(allShut)shut.delete(sid+e.id);else shut.add(sid+e.id);});render();}},todo.every(e=>shut.has(sid+e.id))?"Apri tutti":"Chiudi tutti"):null);
  const box=h("div",{id:"todo"},...todo.map(ex=>exCard(sid,ex,false)));
  out.push(box);
  if(!todo.length&&dn.length)out.push(h("p",{class:"msg"},"Tutti gli esercizi sono completati. Chiudi l'allenamento qui sotto."));
