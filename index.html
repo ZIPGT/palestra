@@ -98,7 +98,7 @@ details.opt summary::-webkit-details-marker{display:none}
 .ico{flex:none;width:30px;height:30px;vertical-align:-6px}.meta .ico,.cn .ico{color:var(--acc)}.chips .ico{color:var(--acc)}.chips button[aria-pressed=true] .ico{color:#fff}.mini .ico{width:28px;height:28px}
 .meta{display:flex;align-items:center;gap:6px}
 .bmw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px auto 4px;max-width:520px}
-.bfig{margin:0;background:#fafbfc;border-radius:16px;overflow:hidden;text-align:center}
+.bfig{margin:0;background:#fff;border-radius:16px;overflow:hidden;text-align:center}
 .bfig figcaption{font:800 12px -apple-system,Arial,sans-serif;letter-spacing:.1em;padding:6px 0 10px;color:#1c1c1e}
 .bmap2{display:block;width:100%;height:auto}
 .mz{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;outline:none}
@@ -420,8 +420,8 @@ const KEY="scheda-palestra-v1";
 function rawLoad(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 try{const r=rawLoad();if(r&&!localStorage.getItem(KEY+"-copia"))localStorage.setItem(KEY+"-copia",r);}catch(e){}
 function loadS(){try{const v=JSON.parse(rawLoad());return v&&typeof v==="object"?v:{}}catch(e){return {}}}
-const S=Object.assign({draft:{},hist:[],custom:{},order:{},run:null,w:null,met:4.5,tg:{},uni:{},tare:{},ns:{},hide:{},sess:[],ecc:4,lt:0},loadS());
-function normS(){["draft","custom","order","tg","uni","tare","ns","hide"].forEach(k=>{if(!S[k]||typeof S[k]!=="object"||Array.isArray(S[k]))S[k]={};});if(!Array.isArray(S.hist))S.hist=[];if(!Array.isArray(S.sess))S.sess=[];}
+const S=Object.assign({draft:{},hist:[],custom:{},order:{},run:null,w:null,met:4.5,tg:{},uni:{},tare:{},ns:{},hide:{},sess:[],saved:[],ecc:4,lt:0},loadS());
+function normS(){["draft","custom","order","tg","uni","tare","ns","hide"].forEach(k=>{if(!S[k]||typeof S[k]!=="object"||Array.isArray(S[k]))S[k]={};});if(!Array.isArray(S.hist))S.hist=[];if(!Array.isArray(S.sess))S.sess=[];if(!Array.isArray(S.saved))S.saved=[];}
 normS();
 const EXA={s1:PLAN.s1.ex,s2:PLAN.s2.ex},SUB0={s1:PLAN.s1.sub,s2:PLAN.s2.sub};
 function applyTpl(){
@@ -1213,7 +1213,7 @@ function addBox(sid){
   if(!list.children.length)list.append(h("div",{class:"tgt",style:"padding:12px 2px"},"Nessun esercizio trovato."));
   const nm=h("input",{type:"text",class:"fld",placeholder:"Oppure scrivi un esercizio tuo","aria-label":"nome esercizio"});
   panel.replaceChildren(...[
-   h("div",{class:"top"},h("h2",null,"Costruisci la seduta"),h("button",{class:"mini ib","aria-label":"Chiudi",onclick:()=>{adding[sid]=false;addMsg="";render()}},gi("x"))),
+   h("div",{class:"top"},h("h2",null,"Costruisci la scheda"),h("button",{class:"mini ib","aria-label":"Chiudi",onclick:()=>{adding[sid]=false;addMsg="";render()}},gi("x"))),
    addMsg?h("div",{class:"tgt",style:"color:#0a5fd4;font-weight:600"},addMsg):null,
    bodyMap(AS.gs,g=>{AS.gs=AS.gs.includes(g)?AS.gs.filter(x=>x!==g):AS.gs.concat(g);draw();}),
    gl,
@@ -1238,10 +1238,37 @@ function drawTabs(){
   h("button",{role:"tab","aria-label":"Aggiungi seduta",class:"plus",onclick:()=>{
    const id="s"+Date.now();const n=S.sess.length+3;S.sess.push({id:id,name:"Seduta "+n});regSess();saveS();view=id;adding[id]=true;msg="";render();window.scrollTo(0,0);}},"+"));
 }
+
+/* ---------- schede salvate ---------- */
+const saving={};
+function saveBox(sid){
+ if(!saving[sid])return h("button",{class:"btn line",onclick:()=>{saving[sid]=true;render()}},"Salva scheda");
+ const inp=h("input",{type:"text",class:"fld","aria-label":"nome della scheda",placeholder:"Nome della scheda (es. Petto e tricipiti)"});
+ return h("section",{class:"ex"},h("h2",{style:"margin:0 0 8px"},"Salva scheda"),inp,
+  h("button",{class:"btn dark",onclick:()=>{
+   const n=inp.value.trim();if(!n){inp.focus();return;}
+   const ex=JSON.parse(JSON.stringify(exList(sid))).map(e=>{delete e.id;return e;});
+   S.saved.push({id:"k"+Date.now(),name:n,ex:ex});saving[sid]=false;msg="Scheda salvata: "+n;saveS();render();}},"Salva"),
+  h("button",{class:"btn line",onclick:()=>{saving[sid]=false;render()}},"Annulla"));
+}
+function savedBox(sid){
+ const box=h("section",{class:"ex"},h("h2",{style:"margin:0 0 8px;font-size:22px"},"Le tue schede salvate"));
+ S.saved.forEach(k=>{
+  let ar=0;
+  const del=h("button",{class:"btn line"},"Elimina");
+  del.addEventListener("click",()=>{if(!ar){ar=1;del.textContent="Tocca ancora";setTimeout(()=>{ar=0;del.textContent="Elimina";},3500);return;}S.saved=S.saved.filter(x=>x.id!==k.id);saveS();render();});
+  box.append(h("div",{class:"tgt",style:"font-weight:700;margin-top:10px"},k.name+" · "+k.ex.length+" esercizi"),
+   h("button",{class:"btn dark",onclick:()=>{
+    (S.custom[sid]=S.custom[sid]||[]);
+    k.ex.forEach(e=>S.custom[sid].push(Object.assign(JSON.parse(JSON.stringify(e)),{id:"c"+Date.now()+Math.floor(Math.random()*99999),custom:true})));
+    msg="Scheda richiamata: "+k.name;saveS();render();}},"Richiama"),del);
+ });
+ return box;
+}
 function emptyCard(sid){
- const c=h("section",{class:"ex"},h("h2",{style:"margin:0 0 6px;font-size:26px"},"Seduta vuota"),h("p",{class:"tgt",style:"font-size:19px;margin:0 0 14px"},"Scegli gli esercizi per i muscoli che alleni oggi. Per ogni esercizio imposti serie, ripetizioni e peso. La seduta resta salvata."));
- if(!adding[sid])c.append(h("button",{class:"btn dark",onclick:()=>{adding[sid]=true;render()}},gi("plus"),"Scegli gli esercizi"));
- if(S.tpl==="vuota"&&(sid==="s1"||sid==="s2"))c.append(h("button",{class:"btn line",onclick:()=>{S.tpl="esempio";applyTpl();saveS();render();}},"Oppure carica una scheda di esempio"));
+ const c=h("section",{class:"ex"},h("h2",{style:"margin:0 0 6px;font-size:26px"},"Seduta vuota"),h("p",{class:"tgt",style:"font-size:19px;margin:0 0 14px"},"Costruisci la scheda scegliendo i muscoli che alleni oggi. Per ogni esercizio imposti serie, ripetizioni e peso. Poi puoi salvarla e richiamarla quando vuoi."));
+ if(!adding[sid])c.append(h("button",{class:"btn dark",onclick:()=>{adding[sid]=true;render()}},gi("plus"),"Costruisci scheda"));
+ if(S.saved.length)c.append(savedBox(sid));
  return c;
 }
 function renderSession(sid){
@@ -1256,6 +1283,8 @@ function renderSession(sid){
  if(!todo.length&&dn.length)out.push(h("p",{class:"msg"},"Tutti gli esercizi sono completati. Chiudi l'allenamento qui sotto."));
  if(dn.length){out.push(h("div",{class:"sec"},"Completati ("+dn.length+")"));dn.forEach(ex=>out.push(doneCard(sid,ex)));}
  if(all.length||adding[sid])out.push(addBox(sid));
+ if(all.length)out.push(saveBox(sid));
+ if(all.length&&S.saved.length)out.push(savedBox(sid));
  if((S.hide[sid]||[]).length)out.push(h("button",{class:"btn line",onclick:()=>{S.hide[sid]=[];saveS();render();}},"Ripristina esercizi eliminati ("+S.hide[sid].length+")"));
 if(all.length)out.push(h("button",{class:"btn dark",onclick:()=>finish(sid)},"Fine allenamento e salva"));
  if(PLAN[sid].custom&&!S.hist.some(e=>e.s===sid)){let ar=0;const db=h("button",{class:"btn line"},"Elimina questa seduta");db.addEventListener("click",()=>{if(!ar){ar=1;db.textContent="Tocca ancora per eliminare";setTimeout(()=>{ar=0;db.textContent="Elimina questa seduta";},3500);return;}S.sess=S.sess.filter(x=>x.id!==sid);delete PLAN[sid];delete S.draft[sid];delete S.custom[sid];view="s1";saveS();render();});out.push(db);}
