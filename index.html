@@ -76,7 +76,7 @@ details.opt summary::-webkit-details-marker{display:none}
 .ex.drag{position:relative;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.25);opacity:.97}
 .ex.ins{box-shadow:0 -5px 0 var(--acc)}
 .ex.insend{box-shadow:0 5px 0 var(--acc)}
-.ex.small{padding:0;overflow:hidden}
+.ex.small{padding:0;overflow:hidden}.ex.small,.ex.okc{background:#dcf3e2;box-shadow:inset 0 0 0 3px var(--up)}.dhead .ok{background:var(--up)!important}.ex.okc .top h2{color:var(--up)}
 .dhead{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--txt);padding:18px 16px;text-align:left;cursor:pointer;font:inherit}
 .dhead .ok{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--accink);display:flex;align-items:center;justify-content:center}
 .dhead .dn{font-weight:800;font-size:20px;flex:none;max-width:48%}
@@ -1011,6 +1011,7 @@ function exCard(sid,ex,done){
  const card=h("section",{class:"ex","data-id":done?null:ex.id},
   h("div",{class:"top"},h("div",null,h("h2",null,ex.n),metaEl),h("div",{class:"tgrp"},done?null:colBtn,grip)),
   explEl(ex),h("div",{class:"tgt"},tgt),last?h("div",{class:"last"},"Ultima volta: ",h("b",null,last)):null);
+ if(done)card.classList.add("okc");
  if(!done){grip.addEventListener("pointerdown",e=>startDrag(e,card,sid));
   if(shut.has(key))card.classList.add("shut");
   const tg=()=>{const c=card.classList.toggle("shut");if(c)shut.add(key);else shut.delete(key);colBtn.setAttribute("aria-expanded",String(!c));};
@@ -1285,7 +1286,7 @@ function renderSession(sid){
  if(msg)out.push(h("p",{class:"msg"},msg));
  out.push(runBox(sid));
  const all=exList(sid),todo=all.filter(e=>!isComplete(sid,e)),dn=all.filter(e=>isComplete(sid,e));
- if(!all.length)out.push(emptyCard(sid));else out.push(h("div",{class:"sec"},"Da fare ("+todo.length+")"),todo.length>1?h("button",{class:"btn line",onclick:()=>{const allShut=todo.every(e=>shut.has(sid+e.id));todo.forEach(e=>{if(allShut)shut.delete(sid+e.id);else shut.add(sid+e.id);});render();}},todo.every(e=>shut.has(sid+e.id))?"Apri tutti":"Chiudi tutti"):null);
+ if(!all.length)out.push(emptyCard(sid));else out.push(h("div",{class:"sec"},"Da fare ("+todo.length+")"));
  const box=h("div",{id:"todo"},...todo.map(ex=>exCard(sid,ex,false)));
  out.push(box);
  if(!todo.length&&dn.length)out.push(h("p",{class:"msg"},"Tutti gli esercizi sono completati. Chiudi l'allenamento qui sotto."));
