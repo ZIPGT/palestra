@@ -969,8 +969,9 @@ function explEl(ex){
  if(e)d.append(h("p",{class:"how"},e.how),h("div",{class:"tipt"},"Trucchi"),h("ul",null,e.tricks.map(x=>h("li",null,x))));
   if(DONT[k])d.append(h("div",{class:"tipt no"},"Cosa non fare"),h("ul",{class:"no"},DONT[k].map(x=>h("li",null,x))));
  if(tp)d.append(h("div",{class:"tipt"},"Suggerimenti"),h("ul",null,tp.map(x=>h("li",null,x))));
- const fd=(il||fg)?h("div",{class:"figs"},il||null,fg||null):null;
- return h("div",{class:"explw"},fd,d.children.length>1?d:null);
+ const fd=il?h("div",{class:"figs"},il):null;
+ const mv=fg?h("details",{class:"expl"},h("summary",null,"Movimento"),fg):null;
+ return h("div",{class:"explw"},fd,mv,d.children.length>1?d:null);
 }
 
 /* ---------- suggerimenti tecnici ---------- */
@@ -1949,5 +1950,6 @@ html.dk .foot .mini.del.sure{background:#70e2eb!important}
 <style id="noUnb">.unb{display:none!important}</style>
 <style id="totFix">.setblk .sh .n{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.setblk .sh .n small{display:block;font:500 13px -apple-system,Arial,sans-serif;color:#666}.setblk .sh .n small:not(:empty)::after{content:" kg"}</style>
 <style id="iosFix">#bar span{display:none!important}#bar button[data-s]{font-size:22px!important}body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}</style>
+<style id="mvC">details.expl>.figs>.vt:first-child{display:none}</style>
 </body>
 </html>
