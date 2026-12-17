@@ -1445,5 +1445,50 @@ let _wl=null;async function wake(){try{if(S.run&&"wakeLock"in navigator&&documen
 document.addEventListener("visibilitychange",wake);document.addEventListener("click",wake);
 if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 </script>
+<style id="rtFull">
+#rest.ov[hidden]{display:none!important}
+#rest.ov{position:fixed!important;inset:0!important;top:0!important;bottom:0!important;z-index:60;background:#c6f432!important;border:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))!important;text-align:center;color:#000}
+#rest .lab{font:800 22px/1 -apple-system,Arial,sans-serif!important;letter-spacing:.12em;text-transform:uppercase;color:#000!important}
+#rest .big{font:800 min(38vw,190px)/1 ui-monospace,Menlo,"SF Mono",monospace!important;letter-spacing:-.06em;color:#000!important}
+#rest .nm{display:block!important;font:700 22px -apple-system,Arial,sans-serif!important;color:#000!important;min-height:26px}
+#rest .btns{display:flex!important;gap:12px;width:100%;max-width:420px}
+#rest .btns button{flex:1;grid-row:auto;min-height:64px;padding:0 6px!important;font:800 24px -apple-system,Arial,sans-serif!important;border:2px solid #000!important;background:transparent!important;color:#000!important;border-radius:6px}
+#rest .btns button.p{background:#000!important;color:#c6f432!important}
+#rest .btns button svg,#rest .btns button img,#rest .btns button i,#rest .btns button .ico{display:none!important}
+#rest .btns button::before,#rest .btns button::after{content:none!important}
+#rest #rbar{position:absolute;left:0;right:0;top:0;height:10px;margin:0;grid-column:auto;background:linear-gradient(#000 0 0) 0/calc(var(--p,0)*1%) 100% no-repeat rgba(0,0,0,.15)}
+</style>
+<script id="rtJs">(function(){
+var r=document.getElementById("rest");if(!r)return;var b=document.createElement("i");b.id="rbar";r.appendChild(b);
+var tot=0,last=0;
+setInterval(function(){if(r.hidden)return;var left=Math.max(0,tEnd-Date.now());if(left>tot||Date.now()-last>1e5){tot=left}
+ b.style.setProperty("--p",tot?Math.min(100,Math.max(0,(1-left/tot)*100)):0)},200);
+new MutationObserver(function(){if(r.hidden)tot=0}).observe(r,{attributes:true,attributeFilter:["hidden"]});
+})();</script>
+<style id="higCss">
+/* HIG: bersagli di tocco >= 44 pt */
+.ex .expl summary,.ex details.opt summary{min-height:44px!important;padding:8px 0!important}
+.optrow.lato .seg button,.seg button{min-height:44px!important}
+#bar button{min-height:44px!important}
+.chips button{min-height:44px}
+input[type=text],input[type=number],input[type=search],select{min-height:44px}
+#nav button{min-height:49px}
+/* HIG: contrasto aumentato */
+@media (prefers-contrast:more){:root{--line:#6e6e73;--mut:#1c1c1e}button:focus-visible,summary:focus-visible{outline:3px solid #000;outline-offset:2px}}
+/* HIG: nessuna selezione involontaria sui controlli, niente zoom a doppio tocco */
+button,summary,#nav,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+</style>
+<style id="higTimerCss">
+#rest .btns button:focus-visible{outline:3px solid #000;outline-offset:3px}
+#rest .btns button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#rest #rbar{transition:none}}
+</style>
+<script id="higTimer">(function(){var r=document.getElementById("rest"),n=document.getElementById("rn");if(!r)return;
+r.setAttribute("role","dialog");r.setAttribute("aria-modal","true");r.setAttribute("aria-label","Recupero");
+if(n){n.setAttribute("role","timer");n.setAttribute("aria-live","off");}
+var x=document.getElementById("rx");if(x)x.setAttribute("aria-label","Salta recupero");
+new MutationObserver(function(){if(!r.hidden&&x){try{x.focus({preventScroll:true})}catch(e){}}}).observe(r,{attributes:true,attributeFilter:["hidden"]});
+})();</script>
 </body>
 </html>

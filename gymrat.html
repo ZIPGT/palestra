@@ -1968,5 +1968,33 @@ html.dk header{background:rgba(255,255,255,.80)}
 /* HIG: nessuna selezione involontaria sui controlli, niente zoom a doppio tocco */
 button,summary,#nav,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
-</style></body>
+</style><style id="rtFull">
+#rest.ov[hidden]{display:none!important}
+#rest.ov{position:fixed!important;inset:0!important;top:0!important;bottom:0!important;z-index:60;background:#c6f432!important;border:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))!important;text-align:center;color:#000}
+#rest .lab{font:800 22px/1 -apple-system,Arial,sans-serif!important;letter-spacing:.12em;text-transform:uppercase;color:#000!important}
+#rest .big{font:800 min(38vw,190px)/1 ui-monospace,Menlo,"SF Mono",monospace!important;letter-spacing:-.06em;color:#000!important}
+#rest .nm{display:block!important;font:700 22px -apple-system,Arial,sans-serif!important;color:#000!important;min-height:26px}
+#rest .btns{display:flex!important;gap:12px;width:100%;max-width:420px}
+#rest .btns button{flex:1;grid-row:auto;min-height:64px;padding:0 6px!important;font:800 24px -apple-system,Arial,sans-serif!important;border:2px solid #000!important;background:transparent!important;color:#000!important;border-radius:6px}
+#rest .btns button.p{background:#000!important;color:#c6f432!important}
+#rest .btns button svg,#rest .btns button img,#rest .btns button i,#rest .btns button .ico{display:none!important}
+#rest .btns button::before,#rest .btns button::after{content:none!important}
+#rest #rbar{position:absolute;left:0;right:0;top:0;height:10px;margin:0;grid-column:auto;background:linear-gradient(#000 0 0) 0/calc(var(--p,0)*1%) 100% no-repeat rgba(0,0,0,.15)}
+html.dk #rest.ov{background:#390bcd!important}
+html.dk #rest .lab,html.dk #rest .big,html.dk #rest .nm{color:#fff!important}
+html.dk #rest .btns button{border-color:#fff!important;color:#fff!important}
+html.dk #rest .btns button.p{background:#fff!important;color:#390bcd!important;border-color:#fff!important}
+html.dk #rest #rbar{background:linear-gradient(#fff 0 0) 0/calc(var(--p,0)*1%) 100% no-repeat rgba(255,255,255,.15)}
+</style><style id="higTimerCss">
+#rest .btns button:focus-visible{outline:3px solid #000;outline-offset:3px}
+#rest .btns button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#rest #rbar{transition:none}}
+</style>
+<script id="higTimer">(function(){var r=document.getElementById("rest"),n=document.getElementById("rn");if(!r)return;
+r.setAttribute("role","dialog");r.setAttribute("aria-modal","true");r.setAttribute("aria-label","Recupero");
+if(n){n.setAttribute("role","timer");n.setAttribute("aria-live","off");}
+var x=document.getElementById("rx");if(x)x.setAttribute("aria-label","Salta recupero");
+new MutationObserver(function(){if(!r.hidden&&x){try{x.focus({preventScroll:true})}catch(e){}}}).observe(r,{attributes:true,attributeFilter:["hidden"]});
+})();</script>
+</body>
 </html>
