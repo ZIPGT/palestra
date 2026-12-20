@@ -1031,7 +1031,7 @@ function solveS(p){
  const joint=(P,T_,l1,l2,want)=>{const A=ik2(P,T_,l1,l2,1),B=ik2(P,T_,l1,l2,-1);
   const sa=cr(sub(A[0],P),sub(T_,A[0]))*sig,sb=cr(sub(B[0],P),sub(T_,B[0]))*sig;
   return (want<0?(sa<=sb):(sa>=sb))?A:B;};
- if(p.Wt){const r=joint(S,p.Wt,L.u*al,L.f*al,-1);o.E=r[0];o.W=r[1];}
+ if(p.Wt){const r=joint(S,p.Wt,L.u*al,L.f*al,-1);o.E=r[0];o.W=r[1];if(p.Et){o.E=p.Et;o.W=add(p.Et,unit(sub(p.Wt,p.Et)),L.f*al);}}
  if(p.W2t){const r=joint(S,p.W2t,L.u*al,L.f*al,-1);o.E2=r[0];o.W2=r[1];}
  const foot=(K,A,ft)=>{const sv=unit(sub(A,K));let fv=dv(ft,1);let th=Math.acos(Math.max(-1,Math.min(1,sv[0]*fv[0]+sv[1]*fv[1])))*180/Math.PI;
   const side=-sig;th=Math.max(36,Math.min(112,th));const r=rad(th)*side;
@@ -1053,7 +1053,7 @@ function solveF(p){
  const lth=p.lth||L.th,lsh=p.lsh||L.sh;
  r=ik2(o.lP,p.lA,lth,lsh,p.lks||"l");o.lK=r[0];o.lA=r[1];
  r=ik2(o.rP,p.rA,lth,lsh,p.rks||"r");o.rK=r[0];o.rA=r[1];
- o.feet=p.feet!==false;
+ o.feet=p.feet!==false;o.mW=[(o.lW[0]+o.rW[0])/2,(o.lW[1]+o.rW[1])/2];
  return o;
 }
 /* ---- disegno ---- */
@@ -1101,7 +1101,7 @@ function drawSide(p,eq,F){
  if(F.pr&&!p.pr)p=Object.assign({pr:1},p);
  const o=solveS(p),g=el("g",{});
  if(F.floor!==false)ln(g,[4,GY],[96,GY],2,C.eq);
- equip(g,o,F.d,eq);equip(g,o,p.d,eq);
+ equip(g,o,F.ds||F.d,eq);equip(g,o,p.d,eq);
  const cab=F.cab&&(typeof F.cab==="function"?F.cab(eq):F.cab);
  if(cab){(cab[0]&&Array.isArray(cab[0])?cab:[["W",cab[0],cab[1]]]).forEach(c=>{const a=jt(o,c[0]);if(a)ln(g,a,[c[1],c[2]],0.9,C.cab);});}
  if(o.K2){seg(g,o.H,o.K2,6,2.4,1.1,false,C.g2);seg(g,o.K2,o.A2,5,1.1,0,false,C.g2);seg(g,o.A2,o.FT2,3.6,0.6,0,true,C.g2);}
@@ -1145,6 +1145,7 @@ function drawFront(p,eq,F){
  if(!F.lb)legs();
  head(g,o.Hd,5.3);
  [["l"],["r"]].forEach(([s])=>{const S_=o[s+"S"],E=o[s+"E"],W=o[s+"W"];seg(g,S_,E,4.7,1.8,1.1,false,C.g,true);seg(g,E,W,4.1,1.1,0,true,C.g,true);});
+ if(F.headTop)head(g,o.Hd,5.3);
  equip(g,o,F.df,eq);equip(g,o,p.df,eq);
  if(!(p.behind>0.5))wFront(g,o,(typeof F.wf==="function"?F.wf(eq):F.wf)||autoWF(eq),F);
  return g;
@@ -1158,7 +1159,15 @@ function lerp(a,b,t){
  if(a&&typeof a==="object"&&b&&typeof b==="object"&&!Array.isArray(a)){const r={};for(const k in a)r[k]=(k in b)?lerp(a[k],b[k],t):a[k];return r;}
  return a;
 }
-function at(keys,t){if(keys.length===1)return keys[0];const s=Math.min(Math.max(t,0),1)*(keys.length-1),i=Math.min(Math.floor(s),keys.length-2);return lerp(keys[i],keys[i+1],s-i);}
+function at(keys,t){if(keys.length===1)return keys[0];const s=Math.min(Math.max(t,0),1)*(keys.length-1),i=Math.min(Math.floor(s),keys.length-2),f=s-i,a=keys[i],b=keys[i+1],r=lerp(a,b,f);
+ const pol=(A,B,R,k,ca,cb,cr)=>{if(!A[k]||!B[k]||!ca||!cb||!cr)return;const va=sub(A[k],ca),vb=sub(B[k],cb);let aa=Math.atan2(va[1],va[0]),ab=Math.atan2(vb[1],vb[0]);let d=ab-aa;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const an=aa+d*f,ln=len(va)+(len(vb)-len(va))*f;R[k]=[cr[0]+Math.cos(an)*ln,cr[1]+Math.sin(an)*ln];};
+ const shS=p=>{if(p.S)return p.S;if(p.H&&p.T!=null)return add(p.H,dv(p.T,L.t));return null;};
+ const hpS=p=>{if(p.S&&p.line&&p.At){const u=unit(sub(p.At,p.S));return add(p.S,u,L.t);}return p.H||null;};
+ const fr=(p,sd)=>{if(!p.P||!p.Sh)return null;const u=unit(sub(p.Sh,p.P)),n=[-u[1],u[0]],Sh=add(p.P,u,p.tl||L.t);return {S:add(Sh,n,sd*(p.sw||10)),P:add(p.P,n,sd*(p.hw||5.5))};};
+ if(a.P||b.P){const la=fr(a,-1),lb=fr(b,-1),lr=fr(r,-1),ra=fr(a,1),rb=fr(b,1),rr=fr(r,1);
+  if(la&&lb&&lr){if(!(a.lEt||b.lEt)){pol(a,b,r,"lW",la.S,lb.S,lr.S);pol(a,b,r,"rW",ra.S,rb.S,rr.S);}pol(a,b,r,"lA",la.P,lb.P,lr.P);pol(a,b,r,"rA",ra.P,rb.P,rr.P);}}
+ else{const sa=shS(a),sb=shS(b),sr=shS(r),ha=hpS(a),hb=hpS(b),hr=hpS(r);pol(a,b,r,"Wt",sa,sb,sr);pol(a,b,r,"W2t",sa,sb,sr);pol(a,b,r,"At",ha,hb,hr);pol(a,b,r,"A2t",ha,hb,hr);}
+ return r;}
 function svgBox(){return el("svg",{viewBox:"0 0 100 100",class:"rgfig","aria-hidden":"true"});}
 /* ---- famiglie di movimento ---- */
 const BENCH=[["w",3.6,14,71,66,71],[20,71,20,GY],[60,71,60,GY]];
@@ -1429,6 +1438,240 @@ FA.legpress.s=FA.legpress.s.slice().reverse();
  FA.halo.f=[mk([46,40],[54,40]),mk([58,26],[64,28]),mk([46,20],[54,20],"d"),mk([36,28],[42,26]),mk([46,40],[54,40])];FA.halo.oneDy=-2;})();
 FA.calfPress.s[0].At=[64.4,47.8];FA.calfPress.s[1].At=[65.8,46.6];
 FA.halo.f.forEach((k,i)=>{k.behind=i===2?1:0;});FA.halo.f[2].lW=[46,27];FA.halo.f[2].rW=[54,27];
+/* croci ai cavi: archi a gomito fisso, due viste */
+(function(){
+ const posts=[["w",3,4,6,4,GY],["w",3,96,6,96,GY]];
+ const legs={lA:[43,91],rA:[57,91]};
+ const F=(l,r,al,o)=>Object.assign({P:[50,53],Sh:[50,29],lW:l,rW:r,al:al,les:"l",res:"r"},legs,o||{});
+ FA.crossHigh={v:"sf",pv:"s",wf:"handle",w:"handle",cabF:[["lW",6,10],["rW",94,10]],d:posts.concat([["O",6,10,2.4],["O",94,10,2.4]]),
+  f:[F([22,15],[78,15],1),F([34,40],[66,40],0.5),F([46,58],[54,58],1)],
+  cab:[["W",54,4]],
+  s:[{H:[50,53],T:174,At:[61,91],A2t:[39,91],Ft2:60,Wt:[57,7]},{H:[50,53],T:174,At:[61,91],A2t:[39,91],Ft2:60,Wt:[75,35]},{H:[50,53],T:174,At:[61,91],A2t:[39,91],Ft2:60,Wt:[65,50]}]};
+ FA.crossHigh.sd=null;
+ FA.crossLow={v:"sf",pv:"s",wf:"handle",w:"handle",cabF:[["lW",6,88],["rW",94,88]],d:posts.concat([["O",6,88,2.4],["O",94,88,2.4]]),
+  f:[F([22,56],[78,56],1),F([35,46],[65,46],0.48),F([47,33],[53,33],0.36)],
+  cab:[["W",48,90]],
+  s:[{H:[50,53],T:177,At:[61,91],A2t:[39,91],Ft2:60,Wt:[50,54]},{H:[50,53],T:177,At:[61,91],A2t:[39,91],Ft2:60,Wt:[69,46]},{H:[50,53],T:177,At:[61,91],A2t:[39,91],Ft2:60,Wt:[74,25]}]};
+ FA.cpressC.s[0].Wt=[60,40];FA.cpressC.s[1].Wt=[76,38];FA.cpressC.s=[FA.cpressC.s[0],Object.assign({},FA.cpressC.s[0],{Wt:[68,39]}),FA.cpressC.s[1]];
+ FA.flyInc.s=[{H:[58,70],T:-128,At:[78,91],ks:"u",Wt:[41,31],al:1},{H:[58,70],T:-128,At:[78,91],ks:"u",Wt:[37,43],al:0.62},{H:[58,70],T:-128,At:[78,91],ks:"u",Wt:[40,61],al:0.3}];
+})();
+(function(){const H=FA.crossHigh;H.f[0].lW=[22,12.5];H.f[0].rW=[78,12.5];H.f[2].lW=[45,53];H.f[2].rW=[55,53];
+ H.cab=[["W",40,4]];H.s[0].Wt=[46,6];H.s[1].Wt=[70,30];H.s[1].al=0.8;H.s[0].al=1;H.s[2].al=1;H.s[2].Wt=[64,51];
+ const P=FA.pecfly;const b=P.f[0];P.f=[Object.assign({},b,{al:1}),Object.assign({},b,{lW:[30,38],rW:[70,38],al:0.44}),Object.assign({},b,{lW:[45,40],rW:[55,40],al:0.24})];
+ FA.flyInc.v="sf";FA.flyInc.pv="s";FA.flyInc.lab="Dall'alto";FA.flyInc.labS="Di lato";FA.flyInc.f=FA.flyTop.f;FA.flyInc.wf="db";FA.flyInc.floor=undefined;
+})();
+FA.crossHigh.f[0].lW=[21,11];FA.crossHigh.f[0].rW=[79,11];
+FA.flyTop.f[0].al=1;FA.flyTop.f[1].al=0.55;FA.flyTop.f[2].al=0.36;FA.flyInc.f=FA.flyTop.f;
+
+/* ---- revisione animazioni 5 ---- */
+(function(){
+const C=(o,x)=>Object.assign({},o,x);
+/* scala per esercizi sopra la testa */
+["bup","windmill","snatch","getup","ohpress","clean","hspu","jump","halo"].forEach(k=>{if(FA[k])FA[k].sc=0.86;});
+/* adduttori / abduttori: ginocchia che si muovono con i cuscinetti */
+const SEATF=[["w",4,32,64,68,64],[50,64,50,GY]];
+const legsIn={lA:[45,91],rA:[55,91],lth:8,lsh:23},legsOut={lA:[27,91],rA:[73,91],lth:14,lsh:22};
+const AB=(l)=>C({P:[50,62],Sh:[50,38],lW:[40,62],rW:[60,62],les:"l",res:"r",lks:"l",rks:"r"},l);
+FA.abd={v:"f",wf:"none",d:SEATF,df:[["T","lK",-4.2,-4,-4.2,4,3.4],["T","rK",4.2,-4,4.2,4,3.4]],f:[AB(legsIn),AB(legsOut)]};
+FA.add={v:"f",wf:"none",d:SEATF,df:[["T","lK",4.2,-4,4.2,4,3.4],["T","rK",-4.2,-4,-4.2,4,3.4]],f:[AB(legsOut),AB(legsIn)]};
+/* panche: punto di contatto del bilanciere */
+FA.bench.s[1].Wt=[41,60];
+FA.benchInc.s[1].Wt=[45.5,53.5];
+FA.benchDec.s[0].Wt=[33,46];FA.benchDec.s[1].Wt=[37,62.5];
+/* bird dog controlaterale */
+FA.birddog.s[1]=C(FA.birddog.s[1],{At:[80,89],ks:"d",Ft:180,A2t:[98,63],k2s:"d",Ft2:170});
+/* ponte: spalle e testa a terra */
+FA.bridge.s=[{H:[46,88],T:-90,Hd:0,At:[64,91],ks:"u",Wt:[46,91]},{H:[50,74],T:-62,Hd:-28,At:[64,91],ks:"u",Wt:[46,91]}];
+FA.bridge1.s=[{H:[46,88],T:-90,Hd:0,At:[64,91],A2t:[83,77],ks:"u",k2s:"u",Ft2:150,Wt:[46,91]},{H:[50,74],T:-62,Hd:-28,At:[64,91],A2t:[86,64],ks:"u",k2s:"u",Ft2:150,Wt:[46,91]}];
+/* crunch ai cavi in ginocchio */
+FA.cableCrunch.s=[{H:[42,71],T:174,At:[21,91],Ft:-90,Wt:[50,41]},{H:[42,71],T:118,At:[21,91],Ft:-90,Hd:20,Wt:[68,58]}];
+/* pedana della pressa sotto l'avampiede */
+FA.calfPress.df=[["T","A",-1.5,-9.3,9,2.7,3.6]];FA.legpress.df=[["T","A",-1.5,-9.3,9,2.7,3.6]];
+FA.calfS.d=SEATd(38,75,22).concat([["w",3,60,90,72,90]]);FA.calfS.df=[["T","K",-8,-4.5,4,-4.5,4]];
+/* crunch: si stacca solo il busto alto */
+FA.crunch.s=[{H:[56,88],T:-90,Hd:0,At:[74,91],Wt:[25,82]},{H:[56,88],T:-108,Hd:18,At:[74,91],Wt:[30,72]}];
+FA.machCrunch.s[1]=C(FA.machCrunch.s[1],{T:156,Hd:22});
+FA.revCrunch.s=[{H:[50,88],T:-90,At:[69,69],Ft:150,Wt:[46,91]},{H:[51,84],T:-80,At:[48,58],Ft:150,Wt:[46,91]}];
+/* bottoms-up */
+FA.bup.s=[ST({Wt:[60,30]}),ST({Wt:[52,10]})];
+/* croci ai cavi: attrezzatura della vista di lato */
+FA.crossHigh.ds=[["w",3,40,2,58,2],["O",48,3,2.2]];FA.crossHigh.cab=[["W",48,3]];FA.crossHigh.s[0].Wt=[49,6];
+FA.crossLow.ds=[["O",44,90,2.2]];FA.crossLow.cab=[["W",44,90]];
+/* curl ai cavi */
+FA.curlC={v:"s",w:"handle",cab:[["W",70,90]],d:[["O",70,90,2.2]],s:FA.curl.s};
+EQMAP.Cavi.curl="curlC";
+/* face pull di fronte */
+FA.facepull={v:"f",wf:"handle",d:[],f:[{P:[50,53],Sh:[50,29],lW:[46,24],rW:[54,24],al:0.34,lA:[44,91],rA:[56,91],les:"l",res:"r"},
+ {P:[50,53],Sh:[50,29],al:1,lW:[36,16],rW:[64,16],lEt:[26,27],rEt:[74,27],lA:[44,91],rA:[56,91]}]};
+FA.facepull.f[0].lEt=[43,27];FA.facepull.f[0].rEt=[57,27];
+/* croci su panca: si parte con i manubri uniti sopra il petto */
+(function(){const o=FA.flyTop.f;const A=C(o[2],{lW:[46,44],rW:[54,44],al:0.36}),B=C(o[1],{al:0.55}),Z=C(o[0],{al:1});
+ [A,B,Z].forEach(k=>{k.lA=[44,92];k.rA=[56,92];});FA.flyTop.f=[A,B,Z];FA.flyInc.f=FA.flyTop.f;})();
+/* alzate laterali alla macchina: gomito fisso, cuscinetti sul gomito */
+FA.raiseS.f=[
+ {P:[50,62],Sh:[50,38],lEt:[39,51],rEt:[61,51],lW:[39,55],rW:[61,55],lA:[42,91],rA:[58,91],lth:7,lsh:23,lks:"l",rks:"r"},
+ {P:[50,62],Sh:[50,38],lEt:[30.8,47.2],rEt:[69.2,47.2],lW:[30.8,51],rW:[69.2,51],lA:[42,91],rA:[58,91],lth:7,lsh:23,lks:"l",rks:"r"},
+ {P:[50,62],Sh:[50,38],lEt:[27,38],rEt:[73,38],lW:[27,42],rW:[73,42],lA:[42,91],rA:[58,91],lth:7,lsh:23,lks:"l",rks:"r"}];
+FA.raiseS.df=[["T","lE",-2.4,-3,-2.4,3,3.4],["T","rE",2.4,-3,2.4,3,3.4]];
+/* alzate posteriori ai cavi: anche di lato */
+FA.rearRaise.f.forEach(k=>{k.lth=13.5;});FA.rearRaiseC.f.forEach(k=>{k.lth=13.5;});FA.rearRaiseC.v="sf";FA.rearRaiseC.pv="s";FA.rearRaiseC.s=FA.rearRaise.s;FA.rearRaiseC.ds=[["O",56,90,2.2]];FA.rearRaiseC.cab=[["W",56,90]];
+/* stacco a una gamba: gamba libera tesa */
+FA.rdl1.s=[ST({Wt:[52,54],A2t:[45,90.5],Ft2:90}),{H:[46,55],T:100,At:[50,91],A2t:[8.5,54],Ft2:0,Wt:[66,72]}];
+/* stacco a gambe tese: bilanciere sopra il mesopiede */
+FA.rdlS.s=[ST({Wt:[52,54]}),{H:[31,56],T:104,At:[46,91.5],Wt:[54,75]}];
+/* rematore al cavo a un braccio: braccio lontano fermo sulla coscia */
+FA.rowCab1=C(FA.srow,{w:"handle"});FA.rowCab1.s=FA.srow.s.map(k=>C(k,{W2t:[54,66]}));
+/* rematore alla macchina: petto sul cuscino, leva */
+FA.rowM.d=SEATd(40,75,24).concat([["w",4,48,40,48,62],[48,62,48,GY],["O",72,30,2]],STACK(86));FA.rowM.df=[["M","W",[72,30],2]];
+/* sbarra: braccia dietro la testa */
+["pullup","scapPull","hang","legraise","pullA"].forEach(k=>FA[k].s.forEach(s=>{s.Hd=-16;}));
+FA.pullup.s[1].H=[50,35];FA.pullup.s[1].At=[43,64];FA.pullA.s[1].H=[50,38];FA.pullA.s[1].At=[31,57];
+/* scapular push-up più leggibile */
+FA.scapPush.s=[{S:[26,66],line:1,At:[84,88],Wt:[26,89],es:"r",Ft:35,al:0.915},{S:[26.5,60.5],line:1,At:[84,88],Wt:[26.5,89],es:"r",Ft:35,al:1.135}];
+/* panca Scott */
+FA.scott.s=[sit({H:[38,72],T:168,At:[58,91],ks:"u",Wt:[72,70]}),sit({H:[38,72],T:168,At:[58,91],ks:"u",Wt:[60,44]})];
+FA.scott.w=eq=>eq==="Manubri"?"db":eq==="Macchina"?"handle":"bar";
+/* plank laterale sull'avambraccio */
+FA.sidePlank.f=[
+ {P:[57,89],Sh:[33,78],tl:26.4,sw:5,hw:1.2,lW:[22,91],lEt:[33,90],rW:[55,83],rEt:[44,72],lA:[86,92],rA:[86,89.5],lth:16,lsh:16,lks:"d",rks:"d",feet:false},
+ {P:[57,83],Sh:[33,77],tl:24.7,sw:5,hw:1.2,lW:[22,91],lEt:[33,90],rW:[55,77],rEt:[44,68],lA:[86,92],rA:[86,89.5],lth:16,lsh:16,lks:"d",rks:"d",feet:false}];
+/* skull crusher: escursione completa */
+FA.skull.s=[lyingS({Wt:[35,43]}),lyingS({Wt:[22,55]})];
+/* squat e simili: bilanciere sul trapezio, dietro il collo */
+FA.squat.s=[ST({Wt:[45,31],al:0.55}),{H:[37,71],T:142,At:[50,91],Wt:[47,51],al:0.55}];
+FA.lungeB.s=FA.lungeB.s.map((k,i)=>C(k,{Wt:i===2?[43.5,47]:[45,33]}));
+FA.calfMP.s[0].Wt=[45.5,25];FA.calfMP.s[1].Wt=[45.5,19];
+FA.goodm.s=eq=>eq==="Kettlebell"?[ST({Wt:[56,40]}),{H:[40,57],T:98,At:[50,91],Wt:[63,63]}]:[ST({Wt:[45,31],al:0.55}),{H:[40,57],T:98,At:[50,91],Wt:[62,55],al:0.55}];
+/* step-up */
+FA.stepup.s=[{H:[50,64],T:172,At:[66,78],A2t:[42,91],Ft2:70,Wt:[51,88]},{H:[60,52],T:176,At:[66,78],A2t:[50,88],Ft2:70,Wt:[60,76]},{H:[66,41],T:180,At:[67,78],A2t:[64,78],Ft2:90,Wt:[67,66]}];
+/* suitcase: di fronte fermo, di lato la camminata */
+FA.suitcaseF.v="fs";FA.suitcaseF.pv="f";FA.suitcaseF.f=[C(FA.suitcaseF.f[0],{lA:[44,91],rA:[56,91]}),C(FA.suitcaseF.f[0],{lA:[44,91],rA:[56,91],Sh:[49.5,29]})];
+FA.suitcaseF.s=FA.carry.s;FA.suitcaseF.w="kb";
+/* superman */
+FA.superman.s=[{H:[56,87],T:-90,At:[92,88],Ft:200,Wt:[10,88]},{H:[56,87],T:-100,At:[92,81],Ft:200,Wt:[10,78]}];
+/* tricipiti alla macchina: braccio fermo sul cuscino */
+FA.tricM.d=SEATd(38,75,22).concat([["w",4,46,46,60,52],[56,51,56,GY]],STACK(84));
+FA.tricM.s=[sit({H:[38,72],T:176,At:[58,91],ks:"u",Wt:[58,34]}),sit({H:[38,72],T:176,At:[58,91],ks:"u",Wt:[68,58]})];
+/* russian twist: seduto a terra */
+FA.twist={v:"f",wf:"one",f:[
+ {P:[50,84],Sh:[46,64],tl:20,lW:[34,78],rW:[40,80],lA:[43,90],rA:[57,90],lth:11,lsh:14,lks:"u",rks:"u",les:"d",res:"d",feet:false},
+ {P:[50,84],Sh:[50,64],tl:20,lW:[47,74],rW:[53,74],lA:[43,90],rA:[57,90],lth:11,lsh:14,lks:"u",rks:"u",les:"d",res:"d",feet:false},
+ {P:[50,84],Sh:[54,64],tl:20,lW:[60,80],rW:[66,78],lA:[43,90],rA:[57,90],lth:11,lsh:14,lks:"u",rks:"u",les:"d",res:"d",feet:false}]};
+/* tirate al mento con puleggia */
+FA.upright.f=[{P:[50,53],Sh:[50,29],lW:[45,55],rW:[55,55],lEt:[41,42],rEt:[59,42],lA:[44,91],rA:[56,91]},
+ {P:[50,53],Sh:[50,29],lW:[44,45],rW:[56,45],lEt:[36,36],rEt:[64,36],lA:[44,91],rA:[56,91]},
+ {P:[50,53],Sh:[50,29],lW:[44,34],rW:[56,34],lEt:[31,29],rEt:[69,29],lA:[44,91],rA:[56,91]}];
+FA.upright.cabF=eq=>[["lW",50,90]];FA.upright.d=[["O",50,90,2.2]];
+/* windmill: mano libera fino alla caviglia */
+FA.windmill.f[1]=C(FA.windmill.f[1],{lW:[41,89]});
+/* woodchop: una sola maniglia a due mani */
+FA.woodchop={v:"f",wf:"one",oneDy:0,cabF:[["lW",8,8]],d:[["w",3,6,6,6,GY],["O",8,8,2.4]],f:[
+ {P:[50,54],Sh:[48,30],lW:[29,16],rW:[32,17],lA:[38,91],rA:[62,91],les:"u",res:"u"},
+ {P:[50,54],Sh:[50,30],lW:[48,44],rW:[52,44],lA:[38,91],rA:[62,91],les:"d",res:"d"},
+ {P:[50,54],Sh:[53,31],lW:[67,65],rW:[70,64],lA:[38,91],rA:[62,91],les:"d",res:"d"}]};
+/* gorilla row di lato */
+FA.gorilla={v:"s",w:"kb",d:[["O",50,87,4]],s:[
+ {H:[40,58],T:108,At:[46,91],ks:"r",Wt:[56,80],W2t:[54,80]},
+ {H:[40,58],T:108,At:[46,91],ks:"r",Wt:[52,68],es:"u",W2t:[54,80]},
+ {H:[40,58],T:108,At:[46,91],ks:"r",Wt:[46,64],es:"u",W2t:[54,80]}]};
+/* lat machine a un braccio: gomito al fianco */
+FA.lat1.f[1]=C(FA.lat1.f[1],{lW:[36,36],lEt:[37,52]});FA.lat1.f[0]=C(FA.lat1.f[0],{lEt:[34,26]});
+/* mountain climber: a metà entrambe le gambe tese */
+FA.mountain.s=[FA.mountain.s[0],C(FA.mountain.s[0],{A2t:[84,88],Ft2:35}),FA.mountain.s[1]];
+/* pistol assistito */
+FA.pistol.d=[["w",3,78,8,78,GY]];FA.pistol.s=[{H:[50,53],T:180,At:[50,91],A2t:[56,88],Wt:[76,42]},{H:[44,68],T:162,At:[50,91],A2t:[66,82],k2s:"u",Ft2:120,Wt:[76,50]},{H:[42,80],T:150,At:[50,91],A2t:[74,76],k2s:"u",Ft2:150,Wt:[76,58]}];
+/* pullover al cavo alto: braccia quasi tese */
+FA.pullStraight.s=[{H:[44,55],T:162,At:[52,91],Wt:[69,15]},{H:[44,55],T:162,At:[52,91],Wt:[75,38]},{H:[44,55],T:162,At:[52,91],Wt:[58,57]}];
+/* piegamenti declinati: piedi più alti */
+FA.pushDec.d=[["w",3.4,76,64,96,64],[80,64,80,GY],[92,64,92,GY]];FA.pushDec.s=[{S:[24,66],line:1,At:[86,61],Wt:[24,89],es:"r",Ft:35},{S:[24.5,80],line:1,At:[86,61],Wt:[26,89],es:"r",Ft:35}];
+/* kickback: braccio in primo piano, tibia sulla panca */
+FA.kickback.s.forEach(k=>{k.A2t=[16,70];k.Ft2=170;});
+/* leg curl seduto: rullo dietro la caviglia */
+FA.lcurlS.df=[["T","K",-14,-4,2,-4,3.2],["J","A",3,-1,2.8]];
+/* affondi camminati senza pesi */
+FA.lunge.w=eq=>eq==="Corpo libero"?"none":autoW(eq);
+/* hip thrust/pressa/hyper */
+FA.hpress.s[1].At=[68,61.5];
+FA.hyperH.d=[["w",3.6,22,52,48,52],[32,52,32,GY],["O",8,58,2.4],["w",3,8,58,8,GY],["w",3,8,GY,32,GY]];FA.hyperH.s=[{H:[44,49],T:28,At:[7.5,54],Ft:180,Wt:[50,64]},{H:[44,49],T:90,At:[7.5,54],Ft:180,Wt:[60,54]}];
+/* salto: fase di spinta */
+FA.jump.s[2]={H:[50,49],T:180,At:[51,88],Wt:[64,26],Ft:60};
+/* gkick: cavo alla caviglia della gamba che lavora */
+FA.gkick.s[0]=C(FA.gkick.s[0],{A2t:[44,86],Ft2:90});
+/* panca: piegamenti a un braccio con braccio di appoggio teso */
+FA.push1.s.forEach(k=>{k.W2t=[14,78];});FA.push1.d=[["R",6,79,14,GY-79]];
+/* pectoral machine: braccia della macchina */
+FA.pecfly.df=[["M","lW",[34,36],2],["M","rW",[66,36],2]];
+/* lat machine presa larga: sbarra davanti al viso */
+})();
+[FA.rearRaise,FA.rearRaiseC].forEach(F=>{F.f[0].lW=[45.5,73.5];F.f[0].rW=[54.5,73.5];F.f[1].lW=[15.6,53];F.f[1].rW=[84.4,53];});
+/* verifica finale */
+FA.upright.cabF=null;FA.upright.df=[["M",[50,90],"mW",0.9]];
+FA.sidePlank.f=[
+ {P:[57,88],Sh:[33,77.5],tl:26.2,sw:5,hw:1.2,lW:[30,91],lEt:[33,90],rW:[55,82],rEt:[44,72],lA:[86,90.5],rA:[86,88],lth:14.5,lsh:14.5,lks:"d",rks:"d",feet:false},
+ {P:[57,82.5],Sh:[33,76.5],tl:24.7,sw:5,hw:1.2,lW:[30,91],lEt:[33,90],rW:[55,76.5],rEt:[44,67],lA:[86,90.5],rA:[86,88],lth:14.5,lsh:14.5,lks:"d",rks:"d",feet:false}];
+FA.tricM={v:"s",w:"handle",d:SEATd(38,75,22).concat([["w",4,42,53,53.5,54.5],[52,55,52,GY],["O",52.5,50.3,1.8]],STACK(84)),df:[["M",[52.5,50.3],"W",2]],
+ s:[sit({H:[38,72],T:176,At:[58,91],ks:"u",Wt:[52.5,38.3]}),sit({H:[38,72],T:176,At:[58,91],ks:"u",Wt:[64.3,52.4]})]};
+FA.rowM.d=SEATd(40,75,24).concat([["w",4,48,40,48,62],[48,62,48,GY],["O",62.4,79.1,2],["w",3,62.4,79.1,62.4,GY]],STACK(86));FA.rowM.df=[["M","W",[62.4,79.1],2]];
+FA.woodchop.headTop=1;
+FA.revCrunch.s.forEach(k=>{k.Wt=[51,90];});
+FA.shrug.f.forEach(k=>{k.Hd=[50,20.4];});
+FA.sumo.f=[{P:[50,53],Sh:[50,29],lW:[47,40],rW:[53,40],lA:[30,91],rA:[70,91],les:"l",res:"r"},{P:[50,70],Sh:[50,47],tl:23,lW:[47,58],rW:[53,58],lA:[30,91],rA:[70,91],les:"l",res:"r"}];FA.sumo.oneDy=2;
+FA.sumoDL.f=[{P:[50,53],Sh:[50,29],lW:[48,56],rW:[52,56],lA:[30,91],rA:[70,91],les:"l",res:"r"},{P:[50,64],Sh:[50,52],tl:12,Hd:[50,50],lW:[48,82],rW:[52,82],lA:[30,91],rA:[70,91],les:"l",res:"r"}];
+/* verifica finale 2 */
+FA.calf.s=eq=>(eq==="Multipower"||eq==="Bilanciere")?[ST({Wt:[46,30],Ft:90}),ST({H:[50,47],At:[50,87],Ft:48,Wt:[46,24]})]:[ST({Wt:[51,79],Ft:90}),ST({H:[50,47],At:[50,87],Ft:48,Wt:[51,73]})];
+FA.birddog={v:"s",pr:1,w:"none",sc:0.92,s:[
+ {H:[62,71],T:-102,Wt:[38.5,91],W2t:[38.5,91],At:[82,90.5],Ft:180,A2t:[82,90.5],Ft2:180},
+ {H:[62,71],T:-102,Wt:[13.5,63],W2t:[38.5,91],At:[82,90.5],Ft:180,A2t:[99,67],Ft2:170}]};
+FA.donkey={v:"s",pr:1,w:"none",s:[
+ {H:[62,71],T:-102,Wt:[38.5,91],W2t:[38.5,91],At:[82,90.5],Ft:180,A2t:[82,90.5],Ft2:180},
+ {H:[62,70],T:-102,Wt:[38.5,91],W2t:[38.5,91],At:[82,51],Ft:120,A2t:[82,90.5],Ft2:180}]};
+FA.bup.s[1].Wt=[51,4];FA.clean.s[2].Wt=[51,4];FA.getup.s[5].Wt=[50,4];
+FA.benchDec.d=FA.benchDec.d.map(x=>x[0]==="P"?["P","H","S",-4.8,4,4]:x);
+FA.deadlift.s[0]={H:[30,68],T:112,At:[47,91],Wt:[52,85]};
+FA.crossHigh.s[0].Wt=[64,12];
+FA.flyTop.f.forEach(k=>{k.lA=[44.5,92];k.rA=[55.5,92];k.lth=15;k.lsh=15;});
+FA.gkick.s[1]=Object.assign({},FA.gkick.s[1],{A2t:[15,73.5],Ft2:30});
+FA.dflyM.headTop=1;
+FA.deadlift.s[0]={H:[31,72],T:120,At:[47,91],Wt:[52,85]};
+/* verifica finale 3 */
+FA.getup.s[3]=Object.assign({},FA.getup.s[3],{W2t:[36,90]});
+FA.gorilla.d=[["O",59,87,4]];FA.gorilla.s.forEach((k,i)=>{k.W2t=[59,81];});FA.gorilla.s[0].Wt=[52,80];
+FA.halo.f[2]=Object.assign({},FA.halo.f[2],{lW:[46,14],rW:[54,14],lEt:[36,22],rEt:[64,22],behind:1});
+
+
+FA.hspu.d=[["w",3,28,0,28,GY]];FA.hspu.s[0].At=[31,8];FA.hspu.s[1].At=[31,21];
+FA.pushdown.d=[["O",62,4,2.4],["w",2.4,62,4,78,4],["w",3,78,2,78,GY]];FA.pushdown.cab=[["W",62,4]];
+FA.pistol.d=[["w",3,72,8,72,GY]];FA.pistol.s=[{H:[50,53],T:180,At:[50,91],A2t:[60,85],Wt:[71,40]},{H:[44,68],T:162,At:[50,91],A2t:[72,78],Ft2:120,Wt:[71,50]},{H:[42,80],T:150,At:[50,91],A2t:[79,74],Ft2:150,Wt:[71,58]}];
+FA.ohext.w=eq=>eq==="Kettlebell"?"kbup":autoW(eq);FA.ohext.sc=0.88;
+FA.jump.s[2]={H:[50,49],T:180,At:[51,88],Wt:[67.7,7.3],Ft:60};FA.jump.s[3]={H:[50,42],T:180,At:[51,79],Wt:[60,-4],Ft:60};
+(function(){const P=FA.pecfly;P.f[1].al=0.6;P.f[1].lW=[29,37];P.f[1].rW=[71,37];P.f[2].al=0.42;P.f[2].lW=[44,40];P.f[2].rW=[56,40];P.df=[["M",[12,24],"lW",2],["M",[88,24],"rW",2]];})();
+FA.machCrunch.d=SEATd(40,75,26).concat(STACK(2),[["O",22,22,2.2]]);FA.machCrunch.cab=[["W",22,22]];
+FA.machCrunch.s=[sit({H:[40,72],T:182,At:[60,91],ks:"u",Wt:[46,42]}),sit({H:[40,72],T:156,At:[60,91],ks:"u",Hd:22,Wt:[55,53]})];
+FA.sumoDL.f[0].Hd=[50,20.4];FA.sumoDL.f[0].tl=24;FA.sumo.f[0].tl=24;FA.cableCrunch.s[0].Hd=0;FA.machCrunch.s[0].Hd=0;
+(function(){const H=FA.halo.f;const E=[[[39,46],[61,46]],[[46,34],[70,36]],[[36,22],[64,22]],[[30,36],[54,34]],[[39,46],[61,46]]];H.forEach((k,i)=>{k.lEt=E[i][0];k.rEt=E[i][1];});})();
+(function(){const P=["al","tl","lth","lsh","Ft","Ft2","sw","hw","Hd"];
+ const fix=ks=>{if(!Array.isArray(ks))return;P.forEach(n=>{if(!ks.some(o=>n in o))return;ks.forEach((o,i)=>{if(n in o)return;let j=null;for(let d=1;d<ks.length&&j==null;d++){if(ks[i-d]&&n in ks[i-d])j=i-d;else if(ks[i+d]&&n in ks[i+d])j=i+d;}if(j!=null)o[n]=ks[j][n];});});};
+ for(const k in FA){const F=FA[k];["s","f"].forEach(v=>{const x=F[v];if(typeof x==="function"){if(!x.__n){const g=(eq=>{const r=x(eq);fix(r);return r;});g.__n=1;F[v]=g;}}else fix(x);});}})();
+FA.jump.s[2].Wt=[69,6.3];FA.jump.s[3].Wt=[62,-5];
+/* firma finale */
+FA.sumoDL.f[1]=Object.assign({},FA.sumoDL.f[1],{P:[50,68],Sh:[50,58],tl:10,Hd:[50,55],lW:[48,83],rW:[52,83]});
+FA.gorilla.d=[["O",62,88,4]];FA.gorilla.s=[
+ {H:[40,62],T:108,At:[46,91],ks:"r",Wt:[55,79],W2t:[62,79.5]},
+ {H:[40,62],T:108,At:[46,91],ks:"r",Wt:[52,70],W2t:[62,79.5]},
+ {H:[40,62],T:108,At:[46,91],ks:"r",Wt:[48,66],W2t:[62,79.5]}];
+FA.machCrunch.d=FA.machCrunch.d.concat([["w",2.4,12,22,22,22]]);
+FA.dflyM.df=(FA.dflyM.df||[]).concat([["M",[40,22],"lW",1.8],["M",[60,22],"rW",1.8]]);
+FA.flyTop.f.forEach(k=>{k.lA=[38,89];k.rA=[62,89];k.lth=20;k.lsh=8;});
+FA.benchDec.d=FA.benchDec.d.map(x=>x[0]==="P"?["P","H","S",-4.8,4,11]:x);
+FA.ohext.s[1]=Object.assign({},FA.ohext.s[1],{Wt:[41,18]});
+FA.birddog.sc=0.9;
+FA.ohext.s=[ST({Et:[50.5,16],Wt:[51,4]}),ST({Et:[50,16],Wt:[40,22.6]})];
+FA.ohextC.s=FA.ohext.s.map(k=>Object.assign({},k,{At:[60,91],A2t:[40,91],Ft2:60}));
+FA.ohextS.s=[sit({H:[40,72],T:181,Et:[40,35],Wt:[40.5,23]}),sit({H:[40,72],T:181,Et:[40,35],Wt:[30,41.6]})];
+/* rev8 */
+FA.dflyM.df=[["T","lW",-1.6,0,-1.6,14,3.4],["T","rW",1.6,0,1.6,14,3.4],["M",[12,24],"lW",2],["M",[88,24],"rW",2]];
+FA.gorilla.s.forEach(k=>{k.H=[40,65.5];});FA.gorilla.d=[["O",62,88.5,4]];FA.gorilla.s.forEach(k=>{k.W2t=[62,83];});
+FA.birddog.sc=0.84;
 
 const MAP=[
  [/nordic/,"nordic"],[/(leg curl|curl (per )?(i )?femorali|curl gambe).*(sdraiat|pron|disteso)|(sdraiat|pron).*(leg curl|femorali)/,"lcurlL"],[/leg curl|curl (per )?(i )?femorali|curl gambe|femorali (alla )?macchina/,"lcurlS"],[/leg extension|estensioni (delle )?gambe|quadricipiti (alla )?macchina/,"legext"],[/curl dei polsi/,"wrist"],
@@ -1467,7 +1710,7 @@ const MAP=[
  [/iperestension/,"hyper"],[/superman/,"superman"],[/swing/,"swing"]
 ];
 const GR={Pe:"Petto",Do:"Dorsali",Sp:"Spalle",Tr:"Trapezi",Bi:"Bicipiti",Br:"Brachiale",Tc:"Tricipiti",Av:"Avambracci",Qu:"Quadricipiti",Fe:"Femorali e glutei",Po:"Polpacci",Ad:"Addominali",Lo:"Lombari",Ae:"Adduttori"};
-const FGs={bench:"Pe Tc Sp",benchInc:"Pe Sp Tc",benchDec:"Pe Tc",floor:"Pe Tc",cpress:"Pe Tc Sp",cpressC:"Pe",flyTop:"Pe",crossHigh:"Pe",crossLow:"Pe",pecfly:"Pe",pushup:"Pe Tc Sp Ad",pushKb:"Pe Tc",pushInc:"Pe Tc",pushDec:"Pe Sp Tc",scapPush:"Tr Pe Sp",pike:"Sp Tc",hspu:"Sp Tc",dip:"Pe Tc",benchDip:"Tc",dipM:"Tc Pe",pull:"Do Bi",pullN:"Do Bi",lat1:"Do",pullup:"Do Bi",hang:"Av Do",scapPull:"Tr Do",legraise:"Ad",invRow:"Do Bi",row:"Do Tr",rowInc:"Do Tr Sp",rowCab1:"Do",srow:"Do Tr",pullover:"Do Pe",pullStraight:"Do",pullM:"Do",deadlift:"Do Fe Lo Qu",rdl:"Fe Lo",rdl1:"Fe Lo",goodm:"Fe Lo",sumoDL:"Fe Qu",ohpress:"Sp Tc",bup:"Sp",ohpressS:"Sp Tc",raise:"Sp",raiseS:"Sp",frontRaise:"Sp",rearRaise:"Sp Tr",revfly:"Sp Tr",facepull:"Sp Tr",upright:"Sp Tr",shrug:"Tr",curl:"Bi Br Av",curlConc:"Bi",scott:"Bi Br",curlInc:"Bi",wrist:"Av",pushdown:"Tc",ohext:"Tc",skull:"Tc",kickback:"Tc",tricM:"Tc",bwTri:"Tc",carry:"Av Ad Tr",squat:"Qu Fe",goblet:"Qu Fe",squatBW:"Qu Fe",jump:"Qu Fe Po",sumo:"Qu Fe",lunge:"Qu Fe",bulg:"Qu Fe",stepup:"Qu Fe",pistol:"Qu Fe",wallsit:"Qu",legpress:"Qu Fe",calfPress:"Po",hpress:"Qu Fe",hack:"Qu Fe",legext:"Qu",lcurlS:"Fe",lcurlL:"Fe",abd:"Fe",add:"Ae Fe",hip:"Fe",hipBW:"Fe",bridge:"Fe",bridge1:"Fe",gkick:"Fe",donkey:"Fe",birddog:"Lo Ad Fe",calf:"Po",calfS:"Po",nordic:"Fe",crunch:"Ad",revCrunch:"Ad",bicycle:"Ad",cableCrunch:"Ad",machCrunch:"Ad",plank:"Ad",sidePlank:"Ad",abwheel:"Ad",dflag:"Ad",hollow:"Ad",vup:"Ad",deadbug:"Ad",superman:"Lo Do",hyper:"Lo Fe",mountain:"Ad",twist:"Ad",woodchop:"Ad",swing:"Fe Lo",snatch:"Sp Fe",clean:"Sp Fe",getup:"Ad Sp",windmill:"Ad Sp",halo:"Sp Ad",dipP:"Pe Tc",pullA:"Do Bi",tbar:"Do Tr",row1b:"Do Tr",rowM:"Do Tr",arnold:"Sp Tc",raiseC:"Sp",frontRaiseC:"Sp",rearRaiseC:"Sp Tr",wristC:"Av",lungeB:"Qu Fe",lungeR:"Qu Fe",rdlS:"Fe Lo",hipM:"Fe",calfStep:"Po",calf1:"Po",calfM:"Po",gorilla:"Do Tr",suitcaseF:"Ad Av Tr",push1:"Pe Tc",rowKB1:"Do Tr",flyInc:"Pe",dflyM:"Pe",calfMP:"Po",ohextS:"Tc",ohextC:"Tc",hyperH:"Lo Fe"};
+const FGs={bench:"Pe Tc Sp",benchInc:"Pe Sp Tc",benchDec:"Pe Tc",floor:"Pe Tc",cpress:"Pe Tc Sp",cpressC:"Pe",flyTop:"Pe",crossHigh:"Pe",crossLow:"Pe",pecfly:"Pe",pushup:"Pe Tc Sp Ad",pushKb:"Pe Tc",pushInc:"Pe Tc",pushDec:"Pe Sp Tc",scapPush:"Tr Pe Sp",pike:"Sp Tc",hspu:"Sp Tc",dip:"Pe Tc",benchDip:"Tc",dipM:"Tc Pe",pull:"Do Bi",pullN:"Do Bi",lat1:"Do",pullup:"Do Bi",hang:"Av Do",scapPull:"Tr Do",legraise:"Ad",invRow:"Do Bi",row:"Do Tr",rowInc:"Do Tr Sp",rowCab1:"Do",srow:"Do Tr",pullover:"Do Pe",pullStraight:"Do",pullM:"Do",deadlift:"Do Fe Lo Qu",rdl:"Fe Lo",rdl1:"Fe Lo",goodm:"Fe Lo",sumoDL:"Fe Qu",ohpress:"Sp Tc",bup:"Sp",ohpressS:"Sp Tc",raise:"Sp",raiseS:"Sp",frontRaise:"Sp",rearRaise:"Sp Tr",revfly:"Sp Tr",facepull:"Sp Tr",upright:"Sp Tr",shrug:"Tr",curl:"Bi Br Av",curlConc:"Bi",scott:"Bi Br",curlInc:"Bi",wrist:"Av",pushdown:"Tc",ohext:"Tc",skull:"Tc",kickback:"Tc",tricM:"Tc",bwTri:"Tc",carry:"Av Ad Tr",squat:"Qu Fe",goblet:"Qu Fe",squatBW:"Qu Fe",jump:"Qu Fe Po",sumo:"Qu Fe",lunge:"Qu Fe",bulg:"Qu Fe",stepup:"Qu Fe",pistol:"Qu Fe",wallsit:"Qu",legpress:"Qu Fe",calfPress:"Po",hpress:"Qu Fe",hack:"Qu Fe",legext:"Qu",lcurlS:"Fe",lcurlL:"Fe",abd:"Fe",add:"Ae Fe",hip:"Fe",hipBW:"Fe",bridge:"Fe",bridge1:"Fe",gkick:"Fe",donkey:"Fe",birddog:"Lo Ad Fe",calf:"Po",calfS:"Po",nordic:"Fe",crunch:"Ad",revCrunch:"Ad",bicycle:"Ad",cableCrunch:"Ad",machCrunch:"Ad",plank:"Ad",sidePlank:"Ad",abwheel:"Ad",dflag:"Ad",hollow:"Ad",vup:"Ad",deadbug:"Ad",superman:"Lo Do",hyper:"Lo Fe",mountain:"Ad",twist:"Ad",woodchop:"Ad",swing:"Fe Lo",snatch:"Sp Fe",clean:"Sp Fe",getup:"Ad Sp",windmill:"Ad Sp",halo:"Sp Ad",dipP:"Pe Tc",pullA:"Do Bi",tbar:"Do Tr",row1b:"Do Tr",rowM:"Do Tr",arnold:"Sp Tc",raiseC:"Sp",frontRaiseC:"Sp",rearRaiseC:"Sp Tr",wristC:"Av",lungeB:"Qu Fe",lungeR:"Qu Fe",rdlS:"Fe Lo",hipM:"Fe",calfStep:"Po",calf1:"Po",calfM:"Po",gorilla:"Do Tr",suitcaseF:"Ad Av Tr",push1:"Pe Tc",rowKB1:"Do Tr",flyInc:"Pe",dflyM:"Pe",calfMP:"Po",ohextS:"Tc",ohextC:"Tc",hyperH:"Lo Fe",curlC:"Bi Br Av"};
 const FG={};for(const k in FGs)FG[k]=FGs[k].split(" ").map(x=>GR[x]);
 const GRV=Object.values(GR);
 const DEFG={"Petto":"cpress","Dorsali":"pull","Spalle":"ohpressS","Trapezi":"shrug","Bicipiti":"scott","Brachiale":"scott","Tricipiti":"tricM","Quadricipiti":"legpress","Femorali e glutei":"lcurlS","Adduttori":"add","Polpacci":"calf","Addominali":"machCrunch","Lombari":"hyper"};
@@ -1476,7 +1719,7 @@ const GAL=[[/addutt|interno coscia/,"Adduttori"],[/femoral|glute|ischio/,"Femora
 function normG(g){if(!g)return g;if(GRV.includes(g))return g;const s=String(g).toLowerCase();for(const [r,v] of GAL)if(r.test(s))return v;return g;}
 function famFor(n,eq,g){g=normG(g);let k=famName(n,eq);if(k&&g&&GRV.includes(g)&&FG[k]&&!FG[k].includes(g))k=null;if(!k&&g&&eq==="Macchina"&&DEFG[g])k=DEFG[g];return k;}
 function keysOf(F,side,eq){const k=side?F.s:F.f;return typeof k==="function"?k(eq):k;}
-function frameAt(F,side,eq,t){const k=keysOf(F,side,eq);const p=at(k,t);const svg=svgBox();svg.append(side?drawSide(p,eq,F):drawFront(p,eq,F));return svg;}
+function frameAt(F,side,eq,t){const k=keysOf(F,side,eq);const p=at(k,t);const svg=svgBox();const g=side?drawSide(p,eq,F):drawFront(p,eq,F);if(F.sc)g.setAttribute("transform","translate("+(50*(1-F.sc)).toFixed(2)+","+(GY*(1-F.sc)).toFixed(2)+") scale("+F.sc+")");svg.append(g);return svg;}
 /* ---- ciclo di animazione unico ---- */
 const live=new Set();let raf=0;
 function tick(now){
@@ -1498,7 +1741,7 @@ function start(a){live.add(a);if(!raf)raf=requestAnimationFrame(tick);}
 function animEl(ex){
  const k=famFor(ex.n,ex.eq,ex.g);if(!k)return null;
  const F=FA[k],eq=ex.eq,views=[];
- if(F.v.includes("s")&&F.s)views.push(["s",F.lab||"Di lato"]);
+ if(F.v.includes("s")&&F.s)views.push(["s",F.labS||(F.v==="s"&&F.lab)||"Di lato"]);
  if(F.v.includes("f")&&F.f)views.push(["f",F.lab||"Di fronte"]);
  if(!views.length)return null;
  const holder=h("div",{class:"rgv"+(views.length>1?" two":"")});
@@ -2294,7 +2537,7 @@ function catFor(ex){const n=String(ex.n||"").replace(/ \([^)]*\)$/,"").toLowerCa
  return CAT.find(c=>c.n.toLowerCase()===n&&c.eq.toLowerCase()===q)||CAT.find(c=>c.n.toLowerCase()===String(ex.n||"").toLowerCase())||{n:ex.n,eq:ex.eq||"",g:ex.g||"",t:ex.tare,u:ex.u};}
 function openGuide(ex){GD.det=catFor(ex);GD.from=view;GD.added="";view="gd";render();window.scrollTo(0,0);}
 const EQREP={"Cavi":["Croci ai cavi alti","Cavi"],"Bilanciere":["Squat","Bilanciere"],"Manubri":["Curl con manubri","Manubri"],"Kettlebell":["Kettlebell swing","Kettlebell"],"Multipower":["Squat","Multipower"],"Corpo libero":["Piegamenti","Corpo libero"],"Panca":["Panca piana","Bilanciere"]};
-const GREP={"Petto":"Chest press","Dorsali":"Lat machine presa larga","Spalle":"Shoulder press","Trapezi":"Scrollate","Bicipiti":"Curl alla macchina","Brachiale":"Curl alla macchina","Tricipiti":"Tricipiti alla macchina","Avambracci":"Curl alla macchina","Quadricipiti":"Leg press","Femorali e glutei":"Leg curl da seduto","Adduttori":"Adduttori","Polpacci":"Calf machine","Addominali":"Crunch alla macchina","Lombari":"Iperestensioni alla panca (panca a 45°)"};
+const GREP={"Petto":"Chest press","Dorsali":"Lat machine presa larga","Spalle":"Shoulder press","Trapezi":"Scrollate","Bicipiti":"Curl alla macchina","Brachiale":"Curl alla macchina","Tricipiti":"Tricipiti alla macchina","Avambracci":"Curl alla macchina","Quadricipiti":"Leg press","Femorali e glutei":"Leg curl da seduto","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Polpacci":"Calf machine","Addominali":"Crunch alla macchina","Lombari":"Iperestensioni alla panca (panca a 45°)"};
 function repEx(c){if(RGA.famFor(c.n,c.eq))return c;const n=GREP[c.g];if(!n)return null;const r=CAT.find(x=>x.n===n);return r?{n:r.n,eq:r.eq,g:r.g}:null;}
 function gPic(c,cls){const d=h("div",{class:cls||"gpic"});let ex=c.n?repEx(c)||c:c;
  if(!c.n&&EQREP[c.eq])ex={n:EQREP[c.eq][0],eq:EQREP[c.eq][1]};
@@ -2835,6 +3078,40 @@ new MutationObserver(function(){if(!r.hidden&&x){try{x.focus({preventScroll:true
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style id="finCss">
 #alrt{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:999;display:flex;align-items:center;gap:12px;justify-content:space-between;background:#1c1c1e;color:#fff;border-radius:16px;padding:14px 16px;font:600 16px -apple-system,Helvetica,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #alrt button{min-height:44px;min-width:56px;border:0;border-radius:12px;background:#c6f432;color:#000;font:700 16px -apple-system,Helvetica,Arial,sans-serif}
@@ -2968,7 +3245,7 @@ const T={
  windmill:["Kettlebell sopra la testa, braccio disteso.","Spingi il bacino di lato e scendi verso il piede opposto.","Occhi sul kettlebell, gambe quasi tese."],
  halo:["Kettlebell capovolto tenuto per le maniglie.","Giralo attorno alla testa vicino al collo.","Addome contratto, busto fermo."]
 };
-const FT={bench:"press",benchInc:"incline",benchDec:"decline",floor:"floor",cpress:"cpress",cpressC:"cpressC",flyTop:"fly",crossHigh:"fly",crossLow:"fly",pecfly:"pecfly",pushup:"push",pushKb:"push",pushInc:"push",pushDec:"push",scapPush:"scapPush",pike:"pike",hspu:"hspu",dip:"dip",dipM:"dip",benchDip:"benchDip",pull:"pull",pullN:"pull",lat1:"lat1",pullup:"pullup",hang:"hang",scapPull:"scapPull",legraise:"legraise",invRow:"invRow",row:"row",rowInc:"rowInc",rowCab1:"rowCab1",srow:"srow",pullover:"pullover",pullStraight:"pullStraight",pullM:"pullM",deadlift:"deadlift",rdl:"hinge",rdl1:"rdl1",goodm:"goodm",sumoDL:"sumoDL",ohpress:"ohpress",ohpressS:"ohpress",bup:"bup",clean:"clean",raise:"raise",raiseS:"raise",frontRaise:"frontRaise",rearRaise:"rearRaise",revfly:"revfly",facepull:"facepull",upright:"upright",shrug:"shrug",curl:"curl",curlConc:"curlConc",scott:"scott",curlInc:"curlInc",wrist:"wrist",pushdown:"pushdown",ohext:"ohext",skull:"skull",kickback:"kickback",tricM:"tricM",bwTri:"bwTri",carry:"carry",squat:"squat",goblet:"goblet",squatBW:"squat",jump:"jump",sumo:"sumo",lunge:"lunge",bulg:"bulg",stepup:"stepup",pistol:"pistol",wallsit:"wallsit",legpress:"legpress",hpress:"hpress",hack:"hack",calfPress:"calf",legext:"legext",lcurlS:"lcurlS",lcurlL:"lcurlL",nordic:"nordic",abd:"abd",add:"add",hip:"hip",hipBW:"bridge",bridge:"bridge",bridge1:"bridge",gkick:"gkick",donkey:"donkey",birddog:"birddog",calf:"calf",calfS:"calfS",crunch:"crunch",revCrunch:"revCrunch",bicycle:"bicycle",cableCrunch:"cableCrunch",machCrunch:"machCrunch",plank:"plank",sidePlank:"sidePlank",abwheel:"abwheel",dflag:"dflag",hollow:"hollow",vup:"vup",deadbug:"deadbug",superman:"superman",hyper:"hyper",mountain:"mountain",twist:"twist",woodchop:"woodchop",swing:"swing",snatch:"snatch",getup:"getup",windmill:"windmill",halo:"halo",dipP:"dip",pullA:"pullup",tbar:"row",row1b:"row1",rowM:"srow",arnold:"ohpress",raiseC:"raise",frontRaiseC:"frontRaise",rearRaiseC:"rearRaise",wristC:"wrist",lungeB:"lunge",lungeR:"lunge",rdlS:"hinge",hipM:"hip",calfStep:"calf",calf1:"calf",calfM:"calf",gorilla:"row",suitcaseF:"carry",push1:"push",rowKB1:"row1",flyInc:"fly",dflyM:"pecfly",calfMP:"calf",ohextS:"ohext",ohextC:"ohext",hyperH:"hyper"};
+const FT={bench:"press",benchInc:"incline",benchDec:"decline",floor:"floor",cpress:"cpress",cpressC:"cpressC",flyTop:"fly",crossHigh:"fly",crossLow:"fly",pecfly:"pecfly",pushup:"push",pushKb:"push",pushInc:"push",pushDec:"push",scapPush:"scapPush",pike:"pike",hspu:"hspu",dip:"dip",dipM:"dip",benchDip:"benchDip",pull:"pull",pullN:"pull",lat1:"lat1",pullup:"pullup",hang:"hang",scapPull:"scapPull",legraise:"legraise",invRow:"invRow",row:"row",rowInc:"rowInc",rowCab1:"rowCab1",srow:"srow",pullover:"pullover",pullStraight:"pullStraight",pullM:"pullM",deadlift:"deadlift",rdl:"hinge",rdl1:"rdl1",goodm:"goodm",sumoDL:"sumoDL",ohpress:"ohpress",ohpressS:"ohpress",bup:"bup",clean:"clean",raise:"raise",raiseS:"raise",frontRaise:"frontRaise",rearRaise:"rearRaise",revfly:"revfly",facepull:"facepull",upright:"upright",shrug:"shrug",curl:"curl",curlConc:"curlConc",scott:"scott",curlInc:"curlInc",wrist:"wrist",pushdown:"pushdown",ohext:"ohext",skull:"skull",kickback:"kickback",tricM:"tricM",bwTri:"bwTri",carry:"carry",squat:"squat",goblet:"goblet",squatBW:"squat",jump:"jump",sumo:"sumo",lunge:"lunge",bulg:"bulg",stepup:"stepup",pistol:"pistol",wallsit:"wallsit",legpress:"legpress",hpress:"hpress",hack:"hack",calfPress:"calf",legext:"legext",lcurlS:"lcurlS",lcurlL:"lcurlL",nordic:"nordic",abd:"abd",add:"add",hip:"hip",hipBW:"bridge",bridge:"bridge",bridge1:"bridge",gkick:"gkick",donkey:"donkey",birddog:"birddog",calf:"calf",calfS:"calfS",crunch:"crunch",revCrunch:"revCrunch",bicycle:"bicycle",cableCrunch:"cableCrunch",machCrunch:"machCrunch",plank:"plank",sidePlank:"sidePlank",abwheel:"abwheel",dflag:"dflag",hollow:"hollow",vup:"vup",deadbug:"deadbug",superman:"superman",hyper:"hyper",mountain:"mountain",twist:"twist",woodchop:"woodchop",swing:"swing",snatch:"snatch",getup:"getup",windmill:"windmill",halo:"halo",dipP:"dip",pullA:"pullup",tbar:"row",row1b:"row1",rowM:"srow",arnold:"ohpress",raiseC:"raise",frontRaiseC:"frontRaise",rearRaiseC:"rearRaise",wristC:"wrist",lungeB:"lunge",lungeR:"lunge",rdlS:"hinge",hipM:"hip",calfStep:"calf",calf1:"calf",calfM:"calf",gorilla:"row",suitcaseF:"carry",push1:"push",rowKB1:"row1",flyInc:"fly",dflyM:"pecfly",calfMP:"calf",ohextS:"ohext",ohextC:"ohext",hyperH:"hyper",curlC:"curl"};
 const FP={bench:"bench",benchInc:"bench",benchDec:"bench",pecfly:"pecfly",pushup:"pushup",pushKb:"pushup",pushInc:"pushup",pushDec:"pushup",dip:"dip",dipM:"dip",pull:"pull",pullN:"pull",lat1:"pull",pullup:"pullup",legraise:"legraise",row:"row",rowInc:"row",srow:"srow",deadlift:"hinge",rdl:"hinge",goodm:"hinge",ohpress:"ohpress",ohpressS:"ohpress",raise:"raise",raiseS:"raise",revfly:"revfly",curl:"curl",curlConc:"curl",scott:"curl",curlInc:"curl",pushdown:"triceps",tricM:"triceps",ohext:"ohext",skull:"skull",carry:"carry",squat:"squat",goblet:"squat",squatBW:"squat",sumo:"squat",lunge:"lunge",bulg:"lunge",wallsit:"wallsit",legpress:"legpress",hpress:"legpress",calf:"calf",calfS:"calf",nordic:"nordic",hip:"bridge",hipBW:"bridge",bridge:"bridge",bridge1:"bridge",donkey:"donkey",birddog:"birddog",crunch:"crunch",cableCrunch:"crunch",machCrunch:"crunch",plank:"plank",abwheel:"abwheel",dflag:"dflag",hollow:"hollow",vup:"vup",deadbug:"deadbug",superman:"superman",hyper:"hyper",mountain:"mountain",swing:"swing"};
 function famOf(n,eq,g){try{return RGA.famFor(n,eq,g);}catch(e){return null;}}
 window.tipsFor=function(n,g,eq){const k=famOf(n,eq,g);if(!k)return null;let t=FT[k];
