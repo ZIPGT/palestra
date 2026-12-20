@@ -154,6 +154,7 @@ body[data-view=gd] header{padding-bottom:10px}
 .garr{font-size:24px;color:#6b6b70;padding-right:6px}
 .mini.gdl{margin:0 16px 12px;min-height:44px;padding:0 16px;border:0!important;border-radius:14px!important;background:#ececf1!important;color:#000!important;font:700 15px -apple-system,Arial,sans-serif}
 .ex.shut .mini.gdl{display:none}
+.gdrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:0 16px 12px}.gdrow .mini.gdl{margin:0}.ex.shut .gdrow{display:none}.mvd{flex:1 1 100%;order:-1}.mvd>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font:700 15px -apple-system,Arial,sans-serif}.mvd>summary::-webkit-details-marker{display:none}.mvt{width:56px;height:56px;border-radius:12px;background:#1c1c1e;display:inline-flex;overflow:hidden}.mvt svg{width:100%;height:100%}.mvd[open] .mvt{display:none}.mvd .rgw{margin-top:8px}
 html.dk .gpic{filter:invert(1)}html.dk .gphoto{filter:invert(1)}
 html.dk .gadd{background:#390bcd;color:#fff}
 #nav button{font-size:10px}
@@ -1673,6 +1674,12 @@ FA.dflyM.df=[["T","lW",-1.6,0,-1.6,14,3.4],["T","rW",1.6,0,1.6,14,3.4],["M",[12,
 FA.gorilla.s.forEach(k=>{k.H=[40,65.5];});FA.gorilla.d=[["O",62,88.5,4]];FA.gorilla.s.forEach(k=>{k.W2t=[62,83];});
 FA.birddog.sc=0.84;
 
+/* nomi liberi */
+NMAP.push([/^pressa|pressa 45|pressa orizzontale/,"legpress"],[/panca stretta|presa stretta.*panca|close grip/,"bench"],[/^distensioni/,"bench"],[/tirate al mento/,"upright"],[/pulley/,"srow"],[/abductor|abduttori/,"abd"],[/adductor/,"add"],[/push ?down/,"pushdown"]);
+NMAP.unshift([/bulgar/,"bulg"]);
+NMAP.unshift([/^bicipiti ai cavi/,"curlC"],[/^bicipiti con manubri/,"curl"],[/multipower deltoidi anteriori/,"ohpress"]);
+FA.sumoBW=Object.assign({},FA.sumo,{w:"none",wf:"none"});
+
 const MAP=[
  [/nordic/,"nordic"],[/(leg curl|curl (per )?(i )?femorali|curl gambe).*(sdraiat|pron|disteso)|(sdraiat|pron).*(leg curl|femorali)/,"lcurlL"],[/leg curl|curl (per )?(i )?femorali|curl gambe|femorali (alla )?macchina/,"lcurlS"],[/leg extension|estensioni (delle )?gambe|quadricipiti (alla )?macchina/,"legext"],[/curl dei polsi/,"wrist"],
  [/rematore inverso|curl alla sbarra/,"invRow"],
@@ -1717,7 +1724,28 @@ const DEFG={"Petto":"cpress","Dorsali":"pull","Spalle":"ohpressS","Trapezi":"shr
 function famName(n,eq){const s=String(n||"").toLowerCase().replace(/ \((bilanciere|manubri|cavi|macchina|kettlebell|multipower|corpo libero)\)$/,"");for(const [r,k0] of NMAP)if(r.test(s)&&FA[k0])return k0;for(const [r,k0] of MAP)if(r.test(s)){let k=k0;if(eq==="Macchina"){const MM={raise:"raiseS",row:"srow",crunch:"machCrunch",curl:"scott",ohpress:"ohpressS",bench:"cpress",benchInc:"cpress",squat:"hack",dip:"dipM",pushdown:"tricM",pullup:"pullup"};if(MM[k])k=MM[k];}if(EQMAP[eq]&&EQMAP[eq][k])k=EQMAP[eq][k];return FA[k]?k:null;}return null;}
 const GAL=[[/addutt|interno coscia/,"Adduttori"],[/femoral|glute|ischio/,"Femorali e glutei"],[/dors|schien|lat\b/,"Dorsali"],[/lombar/,"Lombari"],[/addom|addome|core|abs/,"Addominali"],[/quadric|gamb|cosc/,"Quadricipiti"],[/polpac/,"Polpacci"],[/spall|deltoid/,"Spalle"],[/trapez/,"Trapezi"],[/bicip/,"Bicipiti"],[/brachial/,"Brachiale"],[/tricip/,"Tricipiti"],[/avambr/,"Avambracci"],[/pett/,"Petto"]];
 function normG(g){if(!g)return g;if(GRV.includes(g))return g;const s=String(g).toLowerCase();for(const [r,v] of GAL)if(r.test(s))return v;return g;}
-function famFor(n,eq,g){g=normG(g);let k=famName(n,eq);if(k&&g&&GRV.includes(g)&&FG[k]&&!FG[k].includes(g))k=null;if(!k&&g&&eq==="Macchina"&&DEFG[g])k=DEFG[g];return k;}
+const DGE={"Petto":{"Bilanciere":"bench","Manubri":"bench","Multipower":"bench","Cavi":"crossLow","Macchina":"cpress","Corpo libero":"pushup","Kettlebell":"pushKb"},
+"Dorsali":{"Bilanciere":"row","Manubri":"row1b","Multipower":["row","Bilanciere"],"Cavi":"pull","Macchina":"rowM","Corpo libero":"pullup","Kettlebell":"rowKB1"},
+"Spalle":{"Bilanciere":"ohpress","Manubri":"ohpressS","Multipower":"ohpressS","Cavi":"raiseC","Macchina":"ohpressS","Corpo libero":"pike","Kettlebell":"ohpress"},
+"Trapezi":{"Bilanciere":"shrug","Manubri":"shrug","Multipower":"shrug","Cavi":"upright","Macchina":"shrug","Corpo libero":"scapPull","Kettlebell":"shrug"},
+"Bicipiti":{"Bilanciere":"curl","Manubri":"curl","Multipower":["curl","Bilanciere"],"Cavi":"curlC","Macchina":"scott","Corpo libero":"invRow","Kettlebell":"curl"},
+"Tricipiti":{"Bilanciere":"skull","Manubri":"ohextS","Multipower":"bench","Cavi":"pushdown","Macchina":"tricM","Corpo libero":"dip","Kettlebell":"ohext"},
+"Avambracci":{"Bilanciere":"wrist","Manubri":"wrist","Multipower":["wrist","Bilanciere"],"Cavi":"wristC","Macchina":["wristC","Cavi"],"Corpo libero":"hang","Kettlebell":"carry"},
+"Quadricipiti":{"Bilanciere":"squat","Manubri":"goblet","Multipower":"squat","Cavi":["goblet","Manubri"],"Macchina":"legpress","Corpo libero":"squatBW","Kettlebell":"goblet"},
+"Femorali e glutei":{"Bilanciere":"rdl","Manubri":"rdl","Multipower":"hip","Cavi":"gkick","Macchina":"lcurlS","Corpo libero":"bridge","Kettlebell":"swing"},
+"Adduttori":{"Bilanciere":["sumo","Kettlebell"],"Manubri":["sumo","Kettlebell"],"Multipower":["sumo","Kettlebell"],"Cavi":["sumo","Kettlebell"],"Macchina":"add","Corpo libero":"sumoBW","Kettlebell":"sumo"},
+"Polpacci":{"Bilanciere":"calf","Manubri":["calf","Kettlebell"],"Multipower":"calfMP","Cavi":["calfM","Macchina"],"Macchina":"calfM","Corpo libero":"calfStep","Kettlebell":"calf"},
+"Addominali":{"Bilanciere":["abwheel","Corpo libero"],"Manubri":"twist","Multipower":["crunch","Corpo libero"],"Cavi":"cableCrunch","Macchina":"machCrunch","Corpo libero":"crunch","Kettlebell":"twist"},
+"Lombari":{"Bilanciere":"goodm","Manubri":["hyper","Macchina"],"Multipower":["goodm","Bilanciere"],"Cavi":["hyper","Macchina"],"Macchina":"hyper","Corpo libero":"superman","Kettlebell":"goodm"}};
+DGE["Brachiale"]=Object.assign({},DGE["Bicipiti"]);["invRow"].forEach(k=>{if(FG[k]&&!FG[k].includes("Brachiale"))FG[k].push("Brachiale");});
+const EQR=[[/kettle/,"Kettlebell"],[/multi ?power|smith/,"Multipower"],[/manubr/,"Manubri"],[/bilancier/,"Bilanciere"],[/\bcav[oi]\b|cable|carrucol|ercolina|corda/,"Cavi"],[/macchin|machine|pressa/,"Macchina"],[/corpo libero|a corpo|bodyweight|sbarra/,"Corpo libero"]];
+function normEq(eq,n){const e=String(eq||"").toLowerCase();for(const [r,v] of EQR)if(r.test(e))return v;const s=String(n||"").toLowerCase();for(const [r,v] of EQR)if(r.test(s))return v;return eq||"";}
+function famInfo(n,eq,g){const eq2=normEq(eq,n),g0=normG(g);let k=famName(n,eq2);if(k&&g0&&GRV.includes(g0)&&FG[k]&&!FG[k].includes(g0))k=null;if(k)return {k:k,fb:0};
+ const ng=normG(String(n||""));const gg=(ng&&GRV.includes(ng)&&DGE[ng])?ng:g0;
+ if(gg&&DGE[gg]){const ue=DGE[gg][eq2]?eq2:(/Addominali|Lombari/.test(gg)?"Corpo libero":"Macchina");const v=DGE[gg][ue];const kk=Array.isArray(v)?v[0]:v,de=Array.isArray(v)?v[1]:ue;if(FA[kk])return {k:kk,fb:1,g:gg,eq:de,same:de===eq2};}
+ return {k:null,fb:0};}
+function famFor(n,eq,g){return famInfo(n,eq,g).k;}
+
 function keysOf(F,side,eq){const k=side?F.s:F.f;return typeof k==="function"?k(eq):k;}
 function frameAt(F,side,eq,t){const k=keysOf(F,side,eq);const p=at(k,t);const svg=svgBox();const g=side?drawSide(p,eq,F):drawFront(p,eq,F);if(F.sc)g.setAttribute("transform","translate("+(50*(1-F.sc)).toFixed(2)+","+(GY*(1-F.sc)).toFixed(2)+") scale("+F.sc+")");svg.append(g);return svg;}
 /* ---- ciclo di animazione unico ---- */
@@ -1739,8 +1767,8 @@ function tick(now){
 }
 function start(a){live.add(a);if(!raf)raf=requestAnimationFrame(tick);}
 function animEl(ex){
- const k=famFor(ex.n,ex.eq,ex.g);if(!k)return null;
- const F=FA[k],eq=ex.eq,views=[];
+ const fi=famInfo(ex.n,ex.eq,ex.g),k=fi.k;if(!k)return null;
+ const F=FA[k],eq=fi.fb?fi.eq:normEq(ex.eq,ex.n),views=[];
  if(F.v.includes("s")&&F.s)views.push(["s",F.labS||(F.v==="s"&&F.lab)||"Di lato"]);
  if(F.v.includes("f")&&F.f)views.push(["f",F.lab||"Di fronte"]);
  if(!views.length)return null;
@@ -1757,10 +1785,10 @@ function animEl(ex){
  btn.addEventListener("click",e=>{e.stopPropagation();setPlay(!a.play);});
  slider.addEventListener("input",()=>{a.play=false;btn.textContent="Riproduci";a.t=slider.value/100;a.draw();});
  a.draw();start(a);
- return h("div",{class:"rgw"},holder,h("div",{class:"rgbar"},btn,slider));
+ return h("div",{class:"rgw"},holder,h("div",{class:"rgbar"},btn,slider),fi.fb?h("div",{class:"rgfb"},"Movimento tipico per "+fi.g.toLowerCase()+(fi.same&&fi.eq?" ("+fi.eq.toLowerCase()+")":"")):null);
 }
-function still(ex,t){const k=famFor(ex.n,ex.eq,ex.g);if(!k)return null;const F=FA[k];const side=F.pv?F.pv==="s":F.v[0]==="s";const svg=frameAt(F,side,ex.eq,t==null?(F.pt==null?0.6:F.pt):t);svg.setAttribute("role","img");svg.setAttribute("aria-label","Pittogramma: "+ex.n);svg.removeAttribute("aria-hidden");return svg;}
-window.RGA={solveS:solveS,solveF:solveF,animEl:animEl,famFor:famFor,famName:famName,FG:FG,FA:FA,frameAt:frameAt,keysOf:keysOf,still:still};
+function still(ex,t){const k=famFor(ex.n,ex.eq,ex.g);if(!k)return null;const F=FA[k];const side=F.pv?F.pv==="s":F.v[0]==="s";const fi=famInfo(ex.n,ex.eq,ex.g);const svg=frameAt(F,side,fi.fb?fi.eq:normEq(ex.eq,ex.n),t==null?(F.pt==null?0.6:F.pt):t);svg.setAttribute("role","img");svg.setAttribute("aria-label","Pittogramma: "+ex.n);svg.removeAttribute("aria-hidden");return svg;}
+window.RGA={famInfo:famInfo,normEq:normEq,solveS:solveS,solveF:solveF,animEl:animEl,famFor:famFor,famName:famName,FG:FG,FA:FA,frameAt:frameAt,keysOf:keysOf,still:still};
 })();
 function figEl(ex){return RGA.animEl(ex);}
 function figEl_old(ex){
@@ -1942,6 +1970,7 @@ function chgSets(sid,ex,d){
  const a=sets(sid,ex);if(a.length>n)a.length=n;
  saveS();render();
 }
+function mvEl(ex){const sv=RGA.still(ex);if(!sv)return null;const d=h("details",{class:"mvd"},h("summary",{"aria-label":"Guarda il movimento di "+ex.n},h("span",{class:"mvt"},sv),h("span",null,"Movimento")));d.addEventListener("click",e=>e.stopPropagation());d.addEventListener("toggle",()=>{if(d.open&&!d.querySelector(".rgw")){const f=RGA.animEl(ex);if(f)d.append(f);}});return d;}
 function exCard(sid,ex,done){
  const a=visible(sid,ex),uni=isUni(ex),tare=tareOf(ex);
  const le=lastEntry(sid,ex.id);
@@ -1953,7 +1982,7 @@ function exCard(sid,ex,done){
  const colBtn=h("button",{class:"grip cb","aria-label":"Chiudi o apri "+ex.n,"aria-expanded":String(!shut.has(key))},gi("chev"));
  const card=h("section",{class:"ex","data-id":done?null:ex.id},
   h("div",{class:"top"},h("div",null,h("h2",null,ex.n),metaEl),h("div",{class:"tgrp"},done?null:colBtn,grip)),
-  h("div",{class:"tgt"},tgt,last?h("span",{class:"last"}," · Ultima: ",h("b",null,last)):null),h("button",{class:"mini gdl",onclick:e=>{e.stopPropagation();openGuide(ex);}},"Guida"));
+  h("div",{class:"tgt"},tgt,last?h("span",{class:"last"}," · Ultima: ",h("b",null,last)):null),h("div",{class:"gdrow"},h("button",{class:"mini gdl",onclick:e=>{e.stopPropagation();openGuide(ex);}},"Guida"),mvEl(ex)));
  if(done)card.classList.add("okc");
  if(!done){grip.addEventListener("pointerdown",e=>startDrag(e,card,sid));
   if(shut.has(key))card.classList.add("shut");
@@ -2537,8 +2566,8 @@ function catFor(ex){const n=String(ex.n||"").replace(/ \([^)]*\)$/,"").toLowerCa
  return CAT.find(c=>c.n.toLowerCase()===n&&c.eq.toLowerCase()===q)||CAT.find(c=>c.n.toLowerCase()===String(ex.n||"").toLowerCase())||{n:ex.n,eq:ex.eq||"",g:ex.g||"",t:ex.tare,u:ex.u};}
 function openGuide(ex){GD.det=catFor(ex);GD.from=view;GD.added="";view="gd";render();window.scrollTo(0,0);}
 const EQREP={"Cavi":["Croci ai cavi alti","Cavi"],"Bilanciere":["Squat","Bilanciere"],"Manubri":["Curl con manubri","Manubri"],"Kettlebell":["Kettlebell swing","Kettlebell"],"Multipower":["Squat","Multipower"],"Corpo libero":["Piegamenti","Corpo libero"],"Panca":["Panca piana","Bilanciere"]};
-const GREP={"Petto":"Chest press","Dorsali":"Lat machine presa larga","Spalle":"Shoulder press","Trapezi":"Scrollate","Bicipiti":"Curl alla macchina","Brachiale":"Curl alla macchina","Tricipiti":"Tricipiti alla macchina","Avambracci":"Curl alla macchina","Quadricipiti":"Leg press","Femorali e glutei":"Leg curl da seduto","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Polpacci":"Calf machine","Addominali":"Crunch alla macchina","Lombari":"Iperestensioni alla panca (panca a 45°)"};
-function repEx(c){if(RGA.famFor(c.n,c.eq))return c;const n=GREP[c.g];if(!n)return null;const r=CAT.find(x=>x.n===n);return r?{n:r.n,eq:r.eq,g:r.g}:null;}
+const GREP={"Petto":"Chest press","Dorsali":"Lat machine presa larga","Spalle":"Shoulder press","Trapezi":"Scrollate","Bicipiti":"Curl alla macchina","Brachiale":"Curl alla macchina","Tricipiti":"Tricipiti alla macchina","Avambracci":"Curl alla macchina","Quadricipiti":"Leg press","Femorali e glutei":"Leg curl da seduto","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Adduttori":"Adduttori","Polpacci":"Calf machine","Addominali":"Crunch alla macchina","Lombari":"Iperestensioni alla panca (panca a 45°)"};
+function repEx(c){if(RGA.famFor(c.n,c.eq,c.g))return c;const n=GREP[c.g];if(!n)return null;const r=CAT.find(x=>x.n===n);return r?{n:r.n,eq:r.eq,g:r.g}:null;}
 function gPic(c,cls){const d=h("div",{class:cls||"gpic"});let ex=c.n?repEx(c)||c:c;
  if(!c.n&&EQREP[c.eq])ex={n:EQREP[c.eq][0],eq:EQREP[c.eq][1]};
  const sv=RGA.still(ex);if(sv)d.append(sv);return d;}
@@ -2547,7 +2576,7 @@ function gdDetail(c){
  const out=[h("button",{class:"gback",onclick:gdBack},"\u2039 Indietro"),h("h2",{class:"gtitle"},c.n),h("div",{class:"gmeta"},[c.g,c.eq].filter(Boolean).join(" \u00b7 "))];
  if(c.mach){
   if(c.photo)out.push(h("img",{class:"gphoto",src:c.photo,alt:"Foto della macchina"}));
-  {const r=repEx(c);const fg=r?figEl(r):null;if(fg)out.push(h("div",{class:"gmv"},fg),h("div",{class:"gmeta"},"Movimento tipico per "+c.g.toLowerCase()+"."));}
+  {const r=repEx(c);const fg=r?figEl(r):null;if(fg)out.push(h("div",{class:"gmv"},fg));}
   out.push(h("div",{class:"gcard"},h("div",{class:"gk"},"Carico"),h("div",null,c.load==="2"?"Dischi su due lati":c.load==="1"?"Dischi su un lato":"Pacco pesi"),c.tare?h("div",{class:"gmeta"},"Tara "+c.tare+" kg"):null));
  }else{
   const key=(c.n+"|"+c.eq).toLowerCase();
@@ -3112,7 +3141,34 @@ new MutationObserver(function(){if(!r.hidden&&x){try{x.focus({preventScroll:true
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style id="finCss">
+.rgfb{font-size:12px;color:#8e8e93;margin-top:6px}
 #alrt{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:999;display:flex;align-items:center;gap:12px;justify-content:space-between;background:#1c1c1e;color:#fff;border-radius:16px;padding:14px 16px;font:600 16px -apple-system,Helvetica,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #alrt button{min-height:44px;min-width:56px;border:0;border-radius:12px;background:#c6f432;color:#000;font:700 16px -apple-system,Helvetica,Arial,sans-serif}
 .brow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
