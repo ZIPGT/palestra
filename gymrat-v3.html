@@ -158,6 +158,7 @@ html.dk .gpic{filter:invert(1)}html.dk .gphoto{filter:invert(1)}
 html.dk .gadd{background:#390bcd;color:#fff}
 #nav button{font-size:10px}
 </style>
+<style id="gd2Css">.gpic.lt{background:#fff}.gpic.lt img{width:100%;height:100%;object-fit:contain;display:block}.gcard.gill{background:#fff;border:0}.gcard.gill .vr{display:flex;gap:8px;justify-content:center}.gcard.gill img{max-width:48%;height:auto;max-height:220px}.gcard.gill .ilc{color:#6b6b70;font-size:12px;margin-top:6px}html.dk .gpic.lt img{filter:none!important}</style>
 </head>
 <body>
 <style>
@@ -825,6 +826,7 @@ function lerpPose(a,b,t){const r={};Object.keys(a).forEach(k=>{const x=a[k],y=b[
  else r[k]=x;});return r;}
 function patternFor(n,eq){
  n=n.toLowerCase();
+ if(/croci|distensioni ai cavi|alzate frontali|alzate posteriori|curl dei polsi|dead hang|pike|verticale al muro|scapular|pistol|calf alla pressa/.test(n))return null;
  if(/nordic/.test(n))return"nordic";
  if(/skull/.test(n))return"skull";
  if(/estensioni sopra la testa/.test(n))return"ohext";
@@ -982,6 +984,7 @@ const SPEC={
 const lerpA=(a,b,t)=>a.map((v,i)=>typeof v==="number"&&typeof b[i]==="number"?v+(b[i]-v)*t:v);
 function figEl(ex){
  const k=patternFor(ex.n,ex.eq);if(!k||(!POSES[k]&&!FP[k]))return null;
+ if(/concentrato|panca scott|curl su panca inclinata|rematore al cavo a un braccio|rematore su panca inclinata|floor press|clean and press|stacco a una gamba|hip thrust/i.test(ex.n))return null;
  const eq=ex.eq,PS=POSES[k],PF=FP[k];
  const holder=h("div",{class:"vr anim"});
  let t=0,play=true,t0=0;
@@ -1754,7 +1757,11 @@ const sessName=id=>id==="s1"?"Seduta 1":id==="s2"?"Seduta 2":((S.sess.find(x=>x.
 function catFor(ex){const n=String(ex.n||"").replace(/ \([^)]*\)$/,"").toLowerCase(),q=String(ex.eq||"").toLowerCase();
  return CAT.find(c=>c.n.toLowerCase()===n&&c.eq.toLowerCase()===q)||CAT.find(c=>c.n.toLowerCase()===String(ex.n||"").toLowerCase())||{n:ex.n,eq:ex.eq||"",g:ex.g||"",t:ex.tare,u:ex.u};}
 function openGuide(ex){GD.det=catFor(ex);GD.from=view;GD.added="";view="gd";render();window.scrollTo(0,0);}
-function gPic(c,cls){const k=picKeys(c,true);const d=h("div",{class:cls||"gpic"});if(k&&PIC[k[0]])d.innerHTML=PIC[k[0]];return d;}
+function gPic(c,cls){const d=h("div",{class:cls||"gpic"}),k=picKeys(c,false);
+ if(k&&PIC[k[0]]){d.innerHTML=PIC[k[0]];return d;}
+ const key=(c.n+"|"+c.eq).toLowerCase(),id=IMG[key],wk=WG[key];
+ if(id||wk){d.classList.add("lt");d.append(h("img",{src:id?"ill/"+id+"-tension.svg":"wg/"+wk.f[0],alt:"",loading:"lazy"}));return d;}
+ const g=picKeys(c,true);if(g&&PIC[g[0]])d.innerHTML=PIC[g[0]];return d;}
 function gdBack(){const f=GD.from;GD.det=null;GD.from=null;if(f&&f!=="gd")view=f;render();window.scrollTo(0,0);}
 function gdDetail(c){
  const out=[h("button",{class:"gback",onclick:gdBack},"\u2039 Indietro"),h("h2",{class:"gtitle"},c.n),h("div",{class:"gmeta"},[c.g,c.eq].filter(Boolean).join(" \u00b7 "))];
@@ -1762,9 +1769,12 @@ function gdDetail(c){
   if(c.photo)out.push(h("img",{class:"gphoto",src:c.photo,alt:"Foto della macchina"}));
   out.push(h("div",{class:"gcard"},h("div",{class:"gk"},"Carico"),h("div",null,c.load==="2"?"Dischi su due lati":c.load==="1"?"Dischi su un lato":"Pacco pesi"),c.tare?h("div",{class:"gmeta"},"Tara "+c.tare+" kg"):null));
  }else{
-  const ks=picKeys(c,true)||[];
-  if(ks.length){const r=h("div",{class:"grow"});ks.forEach(k=>{if(PIC[k]){const d=h("div",{class:"gpic big"});d.innerHTML=PIC[k];r.append(d);}});out.push(r);}
-  const fg=figEl(c);if(fg)out.push(h("div",{class:"gcard"},h("div",{class:"gk"},"Movimento"),fg));
+  const ks=picKeys(c,false)||[],key=(c.n+"|"+c.eq).toLowerCase();
+  const pics=arr=>{const r=h("div",{class:"grow"});arr.forEach(k=>{if(PIC[k]){const d=h("div",{class:"gpic big"});d.innerHTML=PIC[k];r.append(d);}});return r;};
+  if(ks.length)out.push(pics(ks));
+  else if(IMG[key]||WG[key])out.push(h("div",{class:"gcard gill"},illEl(c)));
+  else{const g=picKeys(c,true);if(g){out.push(pics(g));out.push(h("div",{class:"gmeta"},"Disegno generico dell'attrezzo ("+c.eq+"), non di questo esercizio."));}}
+  const fg=figEl(c);if(fg)out.push(h("div",{class:"gcard"},fg));
   const k=patternFor(c.n,c.eq),e=k?EXPL[k]:null,tp=tipsFor(c.n);
   const blk=(t,items,cls)=>h("div",{class:"gcard"+(cls?" "+cls:"")},h("div",{class:"gk"},t),h("ul",null,items.map(x=>h("li",null,x))));
   if(e)out.push(h("div",{class:"gcard"},h("div",{class:"gk"},"Come si fa"),h("p",null,e.how)));

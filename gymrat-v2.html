@@ -782,6 +782,7 @@ function lerpPose(a,b,t){const r={};Object.keys(a).forEach(k=>{const x=a[k],y=b[
  else r[k]=x;});return r;}
 function patternFor(n,eq){
  n=n.toLowerCase();
+ if(/croci|distensioni ai cavi|alzate frontali|alzate posteriori|curl dei polsi|dead hang|pike|verticale al muro|scapular|pistol|calf alla pressa/.test(n))return null;
  if(/nordic/.test(n))return"nordic";
  if(/skull/.test(n))return"skull";
  if(/estensioni sopra la testa/.test(n))return"ohext";
@@ -939,6 +940,7 @@ const SPEC={
 const lerpA=(a,b,t)=>a.map((v,i)=>typeof v==="number"&&typeof b[i]==="number"?v+(b[i]-v)*t:v);
 function figEl(ex){
  const k=patternFor(ex.n,ex.eq);if(!k||(!POSES[k]&&!FP[k]))return null;
+ if(/concentrato|panca scott|curl su panca inclinata|rematore al cavo a un braccio|rematore su panca inclinata|floor press|clean and press|stacco a una gamba|hip thrust/i.test(ex.n))return null;
  const eq=ex.eq,PS=POSES[k],PF=FP[k];
  const holder=h("div",{class:"vr anim"});
  let t=0,play=true,t0=0;
